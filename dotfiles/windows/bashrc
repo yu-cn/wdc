@@ -38,7 +38,9 @@ alias gd='git diff'
 alias gco='git checkout'
 alias serve='python -m http.server 8000'
 export COREPACK_NPM_REGISTRY=https://registry.npmmirror.com  # corepack 不读 .npmrc,避免走官方源
-export PATH="$PATH:/c/Program Files/PowerShell/7"  # pwsh 7
+# 交互式敲 powershell 也走 pwsh 7——有 pwsh 才建别名,无则保持原命令(模板服务多机);
+# pwsh 入口由安装器 / MSIX 别名进 PATH,不再手拼 MSI 路径(7.7 起 MSI 停发)
+command -v pwsh >/dev/null 2>&1 && alias powershell='pwsh'
 
 # --- fzf: Ctrl-R 搜历史 / Ctrl-T 选文件 / Alt-C 跳目录 ---
 # 用 fd 做搜索源: 更快, 自动跳过 .git / node_modules

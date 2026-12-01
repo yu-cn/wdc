@@ -11,6 +11,7 @@
 
 ### Changed
 - validate 的 push 触发加 paths 过滤：只圈 validate.ps1 实际读取面（configs / scripts / bootstrap 双入口 / cli-parity 契约 / validate.ps1 / 本工作流），纯文档提交（CHANGELOG、README、ADR、GLOSSARY、AGENTS、.scratch）不再起 runner——代价是这类 push 无 CI 绿勾记录（本地 pre-commit 硬关不因此松；PR 触发不过滤、外部贡献照旧全跑）
+- bashrc 模板（Git Bash / WSL 同源）：交互式敲 `powershell` 改走 pwsh 7——有 `pwsh` 才建别名，无则保持原命令；移除手拼的 MSI pwsh PATH 行（7.7 起 MSI 停发，安装器 / MSIX 别名本就进 PATH）。存量机下次 sync 重渲染生效
 
 ## [1.0.1] - 2026-11-22
 
