@@ -191,8 +191,10 @@ wdc exit [-KeepTools] [-Yes] — 退出 WDC（ADR-0010）
 安全：默认打印全计划后交互确认；非交互（管道/CI）且无 -Yes 自动降级为预演零变更——执行加 -Yes。
 T2 确认后自重启提权子回合（HKLM 注册表 + 机器级包卸载需要）。红线：自留地/语言数据面
 （runtime/venvs/cache）/已除名软件（Chrome）/~/.gitidentity/仓库 clone 一概不碰。
--WithWsl（T3a）：加做 WSL 平台层还原——.wslconfig 自动（.bak 还原/无则删）；wsl.conf 声明键与
-LDC 侧打印指引不代跑；`wsl --unregister` 永不代跑（发行版内有用户数据）。见 docs/wsl-and-ldc.md。
+-WithWsl（T3a）：加做 WSL 平台层还原——.wslconfig 自动（.bak 还原/无则删）；wsl.conf 声明键保护摘除
+（只摘仍等于声明值的键，机器侧改过值的保留并报告；摘空即删文件；wsl --shutdown 后生效——摘除 systemd
+后依赖它的 Docker Engine 不再随发行版启动）；LDC 侧只指路；`wsl --unregister` 永不代跑（发行版内有
+用户数据）。见 docs/wsl-and-ldc.md。
 收尾自带退出断言（verify-exit：状态目录/指针/备份链已清）。幂等——失败重跑收尾。
 '@
     'log' = @'

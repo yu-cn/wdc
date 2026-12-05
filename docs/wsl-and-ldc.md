@@ -30,7 +30,7 @@ Windows 机器 ──bootstrap──> WDC ──WSL 平台层（下表四件）
 - **一个发行版只归一个管理器**：WDC 管的 WSL Ubuntu 里 Linux 收敛走委托（`setup-ubuntu.sh` 薄包装 → LDC bootstrap）；LDC 独立管理的机器 WDC 不沾。
 - **契约最小面**：退出码语义 + `LDC_TODO` 机器标记（未知标记透传真问题不静默吞）+ cli-parity UX 约定层。
 - **姿态已对齐**（LDC ADR-0022 镜像 WDC ADR-0009）：双仓同为「一次性配置 + 显式更新/回归」。
-- **退出面**（[ADR-0010](adr/0010-wdc-exit.md)）：`wdc exit -WithWsl` 自动还原 `.wslconfig`；wsl.conf 声明键与 LDC 侧**只打印指引不代跑**——摘键=发行版内 root 编辑（LDC 的 `ldc exit` 已随 LDC v1.0.0 发布，但不碰 wsl.conf：平台配置归 WDC），发行版内环境由 `ldc exit` 退；**发行版卸载（`wsl --unregister`）只指路永不代跑**——发行版内可能有用户数据。
+- **退出面**（[ADR-0010](adr/0010-wdc-exit.md)）：`wdc exit -WithWsl` 还原 WDC 的平台层——`.wslconfig` 自动还原；wsl.conf 两声明键**保护摘除**（只摘仍等于声明值的键，机器侧改过值的保留并报告；摘空的段连段头摘、摘空的文件删除；`wsl --shutdown` 后生效）。发行版内环境只指路（LDC 的 `ldc exit` 已随 LDC v1.0.0 发布，不碰 wsl.conf——平台配置归 WDC）；**发行版卸载（`wsl --unregister`）只指路永不代跑**——发行版内可能有用户数据。
 
 ## 想改 WSL 相关配置时找谁
 

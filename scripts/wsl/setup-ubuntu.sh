@@ -6,9 +6,11 @@
 # 由 install-wsl-env.ps1 调用，两种角色各跑一次：
 #   root: apt 引导依赖 → LDC 定位（以默认用户身份）→ 委托 install-packages.sh（LDC_USER 传默认用户，ADR-0007）
 #   user: 身份带过 → LDC 定位 → 委托 bootstrap.sh（root 阶段已核销自动跳过）
+# 内部角色：__ensure_ldc（root 阶段以默认用户身份回调，定位 LDC）；__wslconf_undeclare（wdc exit -WithWsl
+#   的 wsl.conf 声明键保护摘除，须 root——root 阶段保护合并的逆操作，同库 wslconf-lib.sh，legacy-debt 工单08）
 set -euo pipefail
 
-ROLE="${1:?用法: setup-ubuntu.sh <root|user|__ensure_ldc> <user> [win身份文件路径] [LDC_SMOKE=1] [SKIP_LDC=1]}"
+ROLE="${1:?用法: setup-ubuntu.sh <root|user|__ensure_ldc|__wslconf_undeclare> <user> [win身份文件路径|wsl.conf 目标文件] [LDC_SMOKE=1] [SKIP_LDC=1]}"
 WDC_USER="${2:?}"
 # 身份带过唯一动作点（LDC 对已存在的 .gitidentity 不覆盖——占位护栏不破坏）
 IDENT_SRC="${3:-}"
@@ -60,6 +62,17 @@ ensure_ldc() {
         log "LDC 无 origin 远端——跳过仓库同步"
     fi
 }
+
+if [ "$ROLE" = "__wslconf_undeclare" ]; then
+    # 内部角色（legacy-debt 工单08）：摘除 WDC 的 wsl.conf 声明键——保护合并的逆操作，与合并同库同测
+    # （wslconf-lib.sh）。本角色的 $3 = 目标文件（默认 /etc/wsl.conf；单测/演练传临时文件）；
+    # $2 = 默认用户名（[user] default 的声明值；占位 '-' 表示未探到，此时不碰该键）
+    if [ "$(id -u)" -ne 0 ]; then log "ERROR: 摘键须 root——wdc exit -WithWsl 以 root 调用本角色"; exit 1; fi
+    # shellcheck source=/dev/null  # 动态 dirname 路径不可静态跟随（SC1091 抑制；lib 自身独立过检）
+    . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/wslconf-lib.sh"
+    wslconf_undeclare "${3:-/etc/wsl.conf}" "$WDC_USER"
+    exit 0
+fi
 
 if [ "$ROLE" = "__ensure_ldc" ]; then
     # 内部角色：root 阶段经 su -l 以默认用户身份调回本脚本，保证 clone 落在用户 home、owner 正确

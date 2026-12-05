@@ -12,7 +12,7 @@
 param(
     [switch]$KeepTools,   # T1：只退状态不动声明面
     [switch]$Yes,         # 免确认（CI/脚本）
-    [switch]$WithWsl,     # T3a：WSL 平台层还原（.wslconfig 自动；wsl.conf/LDC 侧打印指引不代跑）
+    [switch]$WithWsl,     # T3a：WSL 平台层还原（.wslconfig 自动还原 + wsl.conf 声明键保护摘除；LDC 侧只指路）
     [switch]$ElevatedPass # 提权子回合自重启标记（内部）
 )
 $ErrorActionPreference = 'Stop'
@@ -102,6 +102,44 @@ function Get-SnapshotValue {
     return $null
 }
 
+function Invoke-WdcWslConfUndeclare {
+    # wsl.conf 声明键保护摘除（legacy-debt 工单08；ADR-0008 保护合并的逆操作）：执行体 = setup-ubuntu.sh 的
+    # __wslconf_undeclare 角色（发行版内 root，经 Invoke-WslScript 有界调用——与 bootstrap 提权回合的 WSL 阶段同姿势）。
+    # 只认机器可读标记 WDC_WSLCONF=<段>.<键>:removed|absent|kept，不认散文。
+    # 返回 ok / no-distro / failed（原因）；逐键结果落 $script:WslConfResults，用到的默认用户落 $script:WslConfUser
+    param([string]$Distro = 'Ubuntu')
+    $script:WslConfResults = @(); $script:WslConfUser = $null
+    if ((Get-WslDistros) -notcontains $Distro) { return 'no-distro' }
+    # [user] default 的声明值 = 当前默认用户；探不到传占位 '-'（参数表不容空串）——角色侧不碰该键
+    $u = Get-WslDefaultUser -Distro $Distro
+    $script:WslConfUser = $u
+    $sh = ConvertTo-WslPath (Join-Path $repo 'scripts\wsl\setup-ubuntu.sh')
+    $r = Invoke-WslScript -Distro $Distro -User root -Script $sh -ScriptArgs @('__wslconf_undeclare', $(if ($u) { $u } else { '-' }))
+    if (-not $r.Ok) {
+        $why = if ($null -ne $r.Exit) { "退出码 $($r.Exit)" } else { '超时/不可用' }
+        return "failed（$why）"
+    }
+    foreach ($l in $r.Lines) {
+        if ($l -match '^WDC_WSLCONF=(?<k>[A-Za-z.]+):(?<s>[a-z-]+)$') {
+            $script:WslConfResults += [pscustomobject]@{ Key = $Matches.k; State = $Matches.s }
+        }
+    }
+    return 'ok'
+}
+
+function Get-WdcWslConfDeclaredLeft {
+    # 退出断言用（断效果）：wsl.conf 里仍在位的声明键（值仍等于声明值）——与 verify-machine 同两条正则。
+    # 文件已删/读不到 = 无声明键在位，返回空数组
+    param([string]$Distro = 'Ubuntu', [string]$DefaultUser)
+    $conf = Invoke-WslBounded -ArgumentList @('-d', $Distro, '-e', 'cat', '/etc/wsl.conf') -TimeoutSeconds 60
+    if ($null -eq $conf -or $conf.Exit -ne 0) { return @() }
+    $text = ((@($conf.Lines) -join "`n") -replace "`r", '')
+    $left = @()
+    if ([regex]::IsMatch($text, '(?m)^\[boot\][ \t]*$[\s\S]*?^systemd=true[ \t]*$')) { $left += '[boot] systemd' }
+    if ($DefaultUser -and [regex]::IsMatch($text, ('(?m)^\[user\][ \t]*$[\s\S]*?^default=' + [regex]::Escape($DefaultUser) + '[ \t]*$'))) { $left += '[user] default' }
+    return $left
+}
+
 # ---------------------------------------------------------------------------
 # 计划构建（只读，两回合共用）
 # ---------------------------------------------------------------------------
@@ -125,7 +163,7 @@ function Show-ExitPlan {
         Write-Step 'dotfiles 落点处置' 'INFO' (($dotfilesPlan | ForEach-Object { "$($_.Name)=$(if ($_.HasBak) { '还原 .bak 原文件' } else { '删除（WDC 创建）' })" }) -join '；')
         Write-Step '残留清扫' 'INFO' 'clean-legacy -Fix（WT fragments / vp / 死计划任务）'
         if ($WithWsl) {
-            Write-Step 'WSL 平台层（-WithWsl）' 'INFO' '.wslconfig 自动还原（.bak 原文件/无则删）；wsl.conf 声明键与 LDC 侧打印指引不代跑（发行版卸载永不代跑——数据自担）'
+            Write-Step 'WSL 平台层（-WithWsl）' 'INFO' '.wslconfig 自动还原（.bak 原文件/无则删）；wsl.conf 声明键保护摘除（只摘仍等于声明值的键，机器侧改过值的保留并报告；摘空即删文件）——摘后 systemd 不再随发行版启动，LDC 装的 Docker Engine 依赖它，发行版内环境请先 ldc exit；发行版卸载（wsl --unregister）与 LDC 侧只指路'
         }
     }
     Write-Step '机器状态删除' 'INFO' '%LOCALAPPDATA%\wdc（账本/渲染账本/缓存/pre-install 快照）+ ~/.wdc 指针 + 死计划任务'
@@ -256,9 +294,11 @@ if (-not $KeepTools) {
 }
 
 # WSL 平台层还原（-WithWsl，T3a）：.wslconfig 自动（与 dotfiles 同款 .bak 语义——首次渲染前原文件
-# 还原、无 .bak 即 WDC 创建则删）；wsl.conf 声明键与 LDC 侧只打印指引（发行版内 root 编辑的失败
-# 模式与 LDC 领地边界；ldc exit 已落地但不碰 wsl.conf——平台配置归 WDC，ADR-0008，机器代摘与否见
-# legacy-debt 工单08）；`wsl --unregister` 永不代跑——发行版内有用户数据）
+# 还原、无 .bak 即 WDC 创建则删）；wsl.conf 声明键保护摘除（legacy-debt 工单08：只摘仍等于声明值的键，
+# 机器侧改过值的保留并报告，摘空的段连段头摘、摘空的文件删除；`wsl --shutdown` 后生效——摘除 systemd 后
+# 依赖它的 Docker Engine 不再随发行版启动）；LDC 侧只指路（发行版内环境归 ldc exit）；
+# `wsl --unregister` 永不代跑——发行版内有用户数据
+$undeclare = 'not-requested'
 if ($WithWsl -and -not $KeepTools) {
     Write-Phase '退出（可选）- WSL 平台层还原（-WithWsl / T3a）'
     $wslcfg = Join-Path $env:USERPROFILE '.wslconfig'
@@ -272,7 +312,22 @@ if ($WithWsl -and -not $KeepTools) {
             Exit-Step '.wslconfig' $true '已删除（WDC 创建；WSL 回全默认形态），wsl --shutdown 后生效'
         }
     } else { Exit-Step '.wslconfig' $true '本就不在' }
-    Write-Step 'wsl.conf 声明键' 'INFO' '不代跑——指引：发行版内 root 编辑 /etc/wsl.conf 摘 [boot] systemd 与 [user] default 两键（ldc exit 不碰 wsl.conf——平台配置归 WDC，ADR-0008）'
+    $undeclare = Invoke-WdcWslConfUndeclare
+    if ($undeclare -eq 'no-distro') {
+        Exit-Step 'wsl.conf 声明键' $true 'Ubuntu 未就位——本就不在'
+    } elseif ($undeclare -ne 'ok') {
+        Exit-Step 'wsl.conf 声明键' $false "$undeclare——手工：发行版内 root 编辑 /etc/wsl.conf 摘 [boot] systemd 与 [user] default 两键"
+    } else {
+        foreach ($k in $script:WslConfResults) {
+            $label = if ($k.Key -eq 'file') { 'wsl.conf 文件' } else { 'wsl.conf [{0}] {1}' -f $k.Key.Split('.')[0], $k.Key.Split('.')[1] }
+            switch ($k.State) {
+                'removed' { Exit-Step $label $true '已摘除' }
+                'absent'  { Exit-Step $label $true '本就不在' }
+                default   { Write-Step $label 'INFO' '值已被机器侧改动——保护不动（摘键只摘仍等于声明值的键，ADR-0008）' }
+            }
+        }
+        Write-Step 'wsl.conf 生效' 'INFO' 'wsl --shutdown 后生效——摘除 systemd 后，依赖它的 Docker Engine（LDC 装）不再随发行版启动；发行版内环境要一并退请在发行版内跑 ldc exit'
+    }
     Write-Step 'LDC 侧（发行版内环境）' 'INFO' "不代跑——指引：发行版内 ~/dev/ldc 跑 ldc exit（LDC v1.0.0 起提供，LDC ADR-0024）或按其 configs 清单自卸；仓库目录可删；完整移除发行版：wsl --unregister Ubuntu（**数据全失，自担**）"
 }
 
@@ -310,10 +365,20 @@ if (-not $KeepTools) {
     }
     Write-Step 'dotfiles 备份链' ($(if ($va) { 'OK' } else { 'FAIL' })) ''
 }
+if ($WithWsl -and -not $KeepTools) {
+    # 断效果（只断已摘/本就不在的面；kept 的键值已非声明值，下面的正则本就不会命中）
+    if ($undeclare -eq 'ok') {
+        $left = @(Get-WdcWslConfDeclaredLeft -DefaultUser $script:WslConfUser)
+        if ($left.Count -gt 0) { $va = $false; Write-Step 'wsl.conf 声明键已摘' 'FAIL' "仍在：$($left -join '、')——发行版内 root 编辑 /etc/wsl.conf 手工摘除" }
+        else { Write-Step 'wsl.conf 声明键已摘' 'OK' '' }
+    } else {
+        Write-Step 'wsl.conf 声明键已摘' 'SKIP' "摘键未执行（$undeclare）——见上，如实报告"
+    }
+}
 
 Write-Phase '退出汇总'
 if ($failCount -eq 0 -and $va) {
-    Write-Step 'wdc exit' 'OK' "$(if ($KeepTools) { 'T1 状态退出完成' } else { 'T2 完整退出完成' })——机器状态已清，声明面已退；仓库 clone 自行处置；WSL 侧（T3）另议"
+    Write-Step 'wdc exit' 'OK' "$(if ($KeepTools) { 'T1 状态退出完成' } else { 'T2 完整退出完成' })——机器状态已清，声明面已退；仓库 clone 自行处置$(if ($WithWsl -and -not $KeepTools) { '；WSL 平台层已还原（.wslconfig + wsl.conf 声明键），wsl --shutdown 后生效；发行版内环境由发行版内 ldc exit 自处' } else { '；WSL 平台层未动（-WithWsl 才还原）' })"
     exit 0
 } else {
     Write-Step 'wdc exit' 'FAIL' "有 $($failCount + $(if ($va) { 0 } else { 1 })) 项失败——重跑幂等收尾；日志见上"
