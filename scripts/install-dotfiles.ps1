@@ -85,12 +85,8 @@ function Install-Dotfile {
             }
         }
     }
-    # 标记模板（工单07）：按渲染内容写（含 CLI 选择剥段；UTF-8 无 BOM）；其余照字节拷贝保真
-    if (@(Get-Content -LiteralPath $Source | Select-String -Pattern 'wdc-cli:' -List).Count -gt 0) {
-        [System.IO.File]::WriteAllText($Target, (Get-DotfileRenderContent -Source $Source))
-    } else {
-        Copy-Item -LiteralPath $Source -Destination $Target -Force
-    }
+    # 渲染写路径单一来源（Write-DotfileRender：标记模板按渲染内容含 CLI 选择剥段、其余字节拷贝保真）——triage 还原同走此面
+    Write-DotfileRender -Source $Source -Target $Target
     Set-RenderedState -Target $Target -Hash (Get-FileHash -LiteralPath $Target).Hash
     Write-Step $leaf 'CHANGED' "已渲染 <- $Source"
 }

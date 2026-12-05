@@ -64,6 +64,35 @@ function Get-DotfileSourceHash {
     try { return ([System.BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '') } finally { $sha.Dispose() }
 }
 
+function Test-DotfileMarked {
+    # 模板是否带 wdc-cli 标记段（v1-program 工单07）：渲染写路径与吸收安全判定共用的判据
+    param([Parameter(Mandatory)][string]$Source)
+    @(Get-Content -LiteralPath $Source | Where-Object { $_ -match 'wdc-cli:' }).Count -gt 0
+}
+
+function Write-DotfileRender {
+    # 把模板按渲染内容落到落点——安装器（install-dotfiles）与 triage 还原共用的唯一写路径（legacy-debt 工单01：
+    # 标记渲染落地时 triage 漏改，裸拷模板把用户拒绝的 wdc-cli 段装回、落点状态翻 drift）。标记模板写渲染内容
+    #（含 CLI 选择剥段；UTF-8 无 BOM），其余照字节拷贝保真——重建文本会补尾换行，与按文件字节判定的模板 hash 不等即假漂移。
+    # 只写落点不记账：渲染账本由调用方按写后 hash 更新（Set-RenderedState）。文件 IO 之外无依赖，仍不依赖 common.ps1。
+    param(
+        [Parameter(Mandatory)][string]$Source,
+        [Parameter(Mandatory)][string]$Target
+    )
+    if (Test-DotfileMarked -Source $Source) {
+        [System.IO.File]::WriteAllText($Target, (Get-DotfileRenderContent -Source $Source))
+    } else {
+        Copy-Item -LiteralPath $Source -Destination $Target -Force
+    }
+}
+
+function Test-DotfileAbsorbSafe {
+    # 吸收（落点回写模板）是否安全：「不装 CLI」下的标记模板落点是剥段渲染物——整文件回写会让模板永久丢失
+    # wdc-cli 标记段，此后「装 CLI」的选择再无段可渲染
+    param([Parameter(Mandatory)][string]$Source)
+    (-not (Test-DotfileMarked -Source $Source)) -or (Test-WdcCliChosen)
+}
+
 function Test-JsonSemanticEqual {
     # JSON 语义等价递归比对（Test-DotfileInSync 的 JSON 层专用）：对象键序不计、数组序保持语义（数组有序是
     # JSON 语义，不可比掉）、标量严格——字符串大小写敏感（Ordinal）、类型不混（"1" ≠ 1、true ≠ 1）、
