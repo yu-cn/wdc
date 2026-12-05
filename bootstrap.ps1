@@ -112,7 +112,7 @@ if (-not (Test-Path $cliJson) -and -not $ValidateOnly) {
     $cliDir = Split-Path $cliJson -Parent
     if (-not (Test-Path $cliDir)) { New-Item -ItemType Directory -Path $cliDir -Force | Out-Null }
     @{ install = $installCli } | ConvertTo-Json -Compress | Set-Content -LiteralPath $cliJson -Encoding utf8
-    Write-Host "[bootstrap] wdc CLI 注入选择：$(if ($installCli) { '装（默认）' } else { '不装——shell 配置零 WDC 痕迹（重跑 bootstrap 可改选）' })"
+    Write-Host "[bootstrap] wdc CLI 注入选择：$(if ($installCli) { '装（默认）' } else { '不装——shell 配置零 WDC 痕迹（改选：删除 %LOCALAPPDATA%\wdc\cli.json 后重跑 bootstrap，或 wdc exit 后重装）' })"
 }
 
 $fwd = @()
