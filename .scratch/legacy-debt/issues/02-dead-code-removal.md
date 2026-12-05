@@ -1,6 +1,6 @@
 # 02 死代码清除——骨架期守卫、无人调用参数、孤儿规则、占位阶段
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -19,7 +19,10 @@ Type: task
 
 ## 验收
 
-- [ ] 删除后 `git grep` 复核无残留引用
-- [ ] `bootstrap-main.ps1 -ValidateOnly` 跑通；validate 全绿
+- [x] 删除后 `git grep` 复核无残留引用
+- [x] `bootstrap-main.ps1 -ValidateOnly` 跑通；validate 全绿
 
 ## Comments
+
+- 2026-12-05 实施完毕（入口参数 ce4449a、其余 c116e52）。删除：`-ElevatedPass` 参数与透传、Stage 3 / Stage 7 守卫、Stage 4 单元素 foreach、`Invoke-Subscript -ArgumentList`、`Test-WingetExitCode` 的 `upgrade` 枚举、`Export-WdcPreInstallSnapshot` 的 `-Fresh` / `-Dir` / `-DomainFile`、`.gitattributes` 的 `configs/vp-version` 规则（首行理由改真）、install-dotfiles「3/3 WSL 侧」占位阶段（重编号 1/2、2/2）。
+- 验证：`git grep` 复核无残留引用；快照函数无参调用 5/5，且显式空 `param()` 拒绝旧参（`[CmdletBinding()]` 单独并不拒绝未知参数，实测后补）；Stage 各段体抽取执行 8/8（只验编排体，未触发真实安装）；`bootstrap.ps1` / `bootstrap-main.ps1 -ValidateOnly` 跑通（机器状态文件 mtime 前后一致）；validate 全绿。

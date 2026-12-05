@@ -12,12 +12,12 @@
 
 | # | 工单 | 性质 | 状态 |
 | --- | --- | --- | --- |
-| 01 | triage 还原/吸收遵循 CLI 标记渲染 | 现行缺陷（v1-program 工单07 漏改） | 待实施 |
-| 02 | 死代码清除（骨架期守卫、无人调用参数、vp-version 孤儿规则、占位阶段） | 零行为变化 | 待实施 |
-| 03 | check-upstream 基线路径随迁址对齐 | 现行缺陷（「历史工具」自退役日即失效） | 待实施 |
-| 04 | fragments / vp 随航清扫并入 clean-legacy（Stage 5 只剩 VSCode 商店版） | 行为变更，ADR-0007 修订标注 | 待实施 |
-| 05 | 文档与注释对齐（README / ADR 修订标注 / 模板注释 / 工单终态 / handoff 史档横幅） | 只改文字 | 待实施 |
-| 06 | validate 增仓内路径引用断言 | 机器关卡（防退役漏清） | 待实施 |
+| 01 | triage 还原/吸收遵循 CLI 标记渲染 | 现行缺陷（v1-program 工单07 漏改） | done（21aed47） |
+| 02 | 死代码清除（骨架期守卫、无人调用参数、vp-version 孤儿规则、占位阶段） | 零行为变化 | done（c116e52） |
+| 03 | check-upstream 基线路径随迁址对齐 | 现行缺陷（「历史工具」自退役日即失效） | done（02c9850） |
+| 04 | fragments / vp 随航清扫并入 clean-legacy（Stage 5 只剩 VSCode 商店版） | 行为变更，ADR-0007 修订标注 | done（c52217a） |
+| 05 | 文档与注释对齐（README / ADR 修订标注 / 模板注释 / 工单终态 / handoff 史档横幅） | 只改文字 | done（1add883） |
+| 06 | validate 增仓内路径引用断言 | 机器关卡（防退役漏清） | done（732e3bc） |
 | 07 | 根因已消失的守卫与姿态张力——去留清单 | 待主人裁定 | open |
 | 08 | wsl.conf 声明键退出面缺口（ldc exit 不碰 wsl.conf） | 待主人裁定（涉 LDC） | open |
 | 09 | inventory-machine 裸 wsl.exe 调用收敛到有界调用纪律 | 既有纪律落地 | open |
@@ -27,4 +27,8 @@
 
 - 不动：ADR-0009 点名保留的全部机制、`dotfiles/** text eol=lf` 规则（理由过时但规则必要）、符号链接迁移护栏。
 - 同源拷贝（`docs/dev-standard.md`、`docs/cli-parity.md`）主作者位在 LDC，本仓不单方面改。
-- 模板注释变更会改变模板 hash：存量机下次 sync 重渲染一次（纯模板更新免 `.bak`）。
+- 模板注释变更会改变模板 hash：存量机下次 sync 重渲染一次（纯模板更新免 `.bak`；落点有机器侧改动的照常先轮转备份）。
+
+## 实录
+
+- 2026-12-05 实施批完成：工单 01–06 各一个实现提交 + CHANGELOG 记账（49dd93f），验证锚点见各票 Comments。工单 07–10 保持待裁定，留在 `issues/` 根。

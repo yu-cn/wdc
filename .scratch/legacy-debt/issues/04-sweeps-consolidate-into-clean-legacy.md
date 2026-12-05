@@ -1,6 +1,6 @@
 # 04 fragments / vp 随航清扫并入 clean-legacy（Stage 5 只剩 VSCode 商店版）
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -20,9 +20,13 @@ fragments 与 vp 两段撤出 bootstrap 常驻路径（Stage 5），只留在 `c
 
 ## 验收
 
-- [ ] `remove-leftovers.ps1` 本机实跑：仅 VSCode 节、零变更
-- [ ] `clean-legacy.ps1` 报告模式本机实跑：八节照常、零变更
-- [ ] fresh-machine 幂等腿的 `[CHANGED]` 判定面不受影响（两段此前在全新 runner 上恒为 OK 行）
-- [ ] validate 全绿
+- [x] `remove-leftovers.ps1` 本机实跑：仅 VSCode 节、零变更
+- [x] `clean-legacy.ps1` 报告模式本机实跑：八节照常、零变更
+- [x] fresh-machine 幂等腿的 `[CHANGED]` 判定面不受影响（两段此前在全新 runner 上恒为 OK 行）
+- [x] validate 全绿
 
 ## Comments
+
+- 2026-12-05 实施完毕（c52217a）。`scripts/remove-leftovers.ps1` 只剩 VSCode 商店 MSIX 一节（「移除清单 1/1」）；`clean-legacy` 2/8、3/8 成为唯一清扫面；bootstrap-main Stage 5 标签与注释、README 三处披露、GLOSSARY「移除清单」词条、ADR-0007 修订标注同批。
+- 验证：`remove-leftovers.ps1` 本机实跑仅 VSCode 节、零变更；`clean-legacy.ps1` 报告模式八节零发现；validate 全绿。
+- fresh-machine 幂等腿：按代码走查成立——两段在全新 runner 上无对象可清、恒为 OK 行，移出常驻路径不改变 `[CHANGED]` 判定面；CI 实证待下次 fresh-machine 跑（手动触发，本批未跑）后回填 run id。

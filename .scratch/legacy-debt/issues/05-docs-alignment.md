@@ -1,6 +1,6 @@
 # 05 文档与注释对齐——退役机制的残留表述
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -25,9 +25,14 @@ Type: task
 
 ## 验收
 
-- [ ] README 不再出现「VS Code settings / keybindings」「三 shell」「按你本机发行版渲染」「已冻结」
-- [ ] 归档工单 `Status` 全部终态（脚本复核零残留）
-- [ ] 改后的 LF 钉定文件（`dotfiles/**`、`*.sh`）字节级复核仍为 LF
-- [ ] validate 全绿
+- [x] README 不再出现「VS Code settings / keybindings」「三 shell」「按你本机发行版渲染」「已冻结」
+- [x] 归档工单 `Status` 全部终态（脚本复核零残留）
+- [x] 改后的 LF 钉定文件（`dotfiles/**`、`*.sh`）字节级复核仍为 LF
+- [x] validate 全绿
 
 ## Comments
+
+- 2026-12-05 实施完毕（1add883）。README 五处；ADR-0002 / 0004 / 0008 / 0010 修订标注（0007 已随工单04）；模板注释五份（gitconfig / starship.toml / bashrc / pwsh-profile / wslconfig；`.gitattributes` 首行与 triage 头注已随工单02 / 01）；脚本注释与运行时文案六处；docs/wsl-and-ldc.md 退出面一句。
+- 归档面：43 张置 done（按字节改值，粗体/裸形态与 EOL 原样）；`verify-drift-elevation/01` 补 `Status: done`；`v1-program/07` 票面零收口（实现已随 v1.0.0 发布）补归档实录；`handoff-machine2.md` 加史档横幅。`v1-program/06`（wontfix）本就是终态不动。
+- 取证更正两处：① `ldc exit` 已随 LDC v1.0.0 发布（a016193 含于 tag），对 LDC tag 复核 `exit-ldc.sh` 与 ADR-0024 零处提及 wsl.conf——「落地后」确为过时将来时。② LDC 的 `bootstrap.sh` 在仓库根（非 `scripts/`），`setup-ubuntu.sh`「委托 bootstrap.sh」口径属实，不改。
+- 验证：README 四个陈旧短语零残留；LF 钉定文件字节级复核 CR=0；归档工单 87 done + 1 wontfix；validate 全绿。

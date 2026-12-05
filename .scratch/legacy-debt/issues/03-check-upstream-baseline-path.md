@@ -1,6 +1,6 @@
 # 03 check-upstream 基线路径随迁址对齐
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -18,7 +18,11 @@ ADR-0001 修订标注（2026-11-07）定夺 check-upstream「移 `scripts/adhoc/
 
 ## 验收
 
-- [ ] 实跑脚本出差异报告（命中既有基线、`docs/` 无新文件）
-- [ ] validate 全绿
+- [x] 实跑脚本出差异报告（命中既有基线、`docs/` 无新文件）
+- [x] validate 全绿
 
 ## Comments
+
+- 2026-12-05 实施完毕（02c9850）。基线路径改 `Join-Path $PSScriptRoot 'upstream-baseline.json'`，头注补迁址失实说明。
+- 验证：本机实跑出差异报告——命中既有基线（22 包），报上游新增 `PHP.PHP.8.5`；运行后 `docs/` 无新文件。validate 全绿。
+- 是否连同基线删除仍归工单10（本票只恢复可用，ADR-0001 口径不动）。
