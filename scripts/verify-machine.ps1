@@ -21,6 +21,24 @@ function Assert {
     } catch { Write-Step $Name 'FAIL' $_.Exception.Message; $script:Fail++ }
 }
 
+function Test-WdcDomainInState {
+    # 单域漂移检查，只看退出码（legacy-debt 工单10）：winget configure test 实测（v1.29）0=在声明状态、
+    # 1=有漂移、15=配置单元评估失败（未提权会话评估部分 HKLM/机器级单元会落此，工单01）；其余多为 HRESULT
+    # 形态的负数，十六进制才对照得上官方错误码表。输出文本随系统语言变——此前按中文文案「未处于」计数，
+    # 在非中文系统上恒为 0：纯冗余且误导（仓内别处早已强调「只看退出码」）
+    param([Parameter(Mandatory)][string]$DomainFile, [Parameter(Mandatory)][string]$Label)
+    winget configure test --file $DomainFile --accept-configuration-agreements 2>&1 | Out-Null
+    $code = $LASTEXITCODE
+    if ($code -eq 0) { return $true }
+    $why = switch ($code) {
+        1       { '有漂移' }
+        15      { '配置单元评估失败' }
+        default { '见 winget 退出码文档（0x{0:X8}）' -f ([long]$code -band 0xFFFFFFFFL) }
+    }
+    Write-Step $Label 'INFO' "winget configure test 退出码 $code = $why"
+    return $false
+}
+
 Write-Phase '1/6 · Windows 侧 dotfiles 渲染拷贝'
 # 断言面 = 安装面：落点清单来自 Get-DotfilesMap 单一来源（含 keybindings——此前 6 项清单已实际漏验它）；
 # 状态判定单一来源 = Test-DotfileInSync。断效果不断实现（坑11 教训）：断「落点与模板内容一致」，
@@ -54,7 +72,6 @@ Assert 'VSCode 单版本(商店 MSIX 已卸)' { -not (Get-AppxPackage -Name 'Mic
 # 扩展断言已随 bef1b63 全让位退役——扩展归账号态（Settings Sync），无机器侧断言面（v1-program 09 票）
 # .NET Desktop 运行时「保留」断言已撤（legacy-debt 工单07）：它是 ADR-0007 卸 .NET SDK 时代的保护性断言，
 # 如今声明面无任何 dotnet 包——未装该运行时的机器会无条件 FAIL，与「机器与声明一致」无关
-# 扩展断言已随 bef1b63 全让位退役——扩展归账号态（Settings Sync），无机器侧断言面（v1-program 09 票）
 
 Write-Phase '4/6 · 语言栈'
 Assert 'mise Windows 侧就位（cli-tools 域 winget）' { Get-Command mise -ErrorAction SilentlyContinue }
@@ -114,9 +131,8 @@ else {
             continue
         }
         Assert "$domain 漂移=0" {
-            $out = (winget configure test --file (Join-Path $repo "configs\$domain.winget") --accept-configuration-agreements 2>&1 | ForEach-Object { $_ -replace "`0", '' }) -join "`n"
-            (([regex]::Matches($out, '未处于')).Count -eq 0) -and ($LASTEXITCODE -eq 0)
-        } '漂移≠0 或评估失败——先看会话是否提权：HKLM/机器级域未提权评估不可靠（工单01）；真漂移用 winget configure 应用收敛'
+            Test-WdcDomainInState -DomainFile (Join-Path $repo "configs\$domain.winget") -Label "$domain 漂移"
+        } '见上方 INFO 行的退出码判读——未提权会话对 HKLM/机器级域评估不可靠（工单01），提权重跑才计入；真漂移用 winget configure 应用收敛'
     }
 }
 
