@@ -1,7 +1,7 @@
-# dotfiles-map.ps1 — dotfiles 落点映射与状态判定的单一事实源（install / verify / triage / status / inventory / profile 六方共读）
+# dotfiles-map.ps1 — dotfiles 落点映射与状态判定的单一事实源（install / verify / triage / status / inventory / exit 共读）
 # 「仓库模板 → 机器落点」只在此声明一次：新增 dotfile 改这里，安装面与验收断言面自动同步（防清单漂移——
 # 曾有 install 7 项 / verify 6 项的实际分叉，keybindings 漏验即其产物）。
-# 纯数据与纯函数，不依赖 common.ps1，可被任何脚本单独 dot-source（profile/bashrc 的漂移提示同走此面）。
+# 纯数据与纯函数，不依赖 common.ps1，可被任何脚本单独 dot-source（shell 启动路径不再读本面——legacy-debt 工单07 撤漂移横幅）。
 
 function Get-WtLocalStateDir {
     # Windows Terminal 机器本地状态目录（settings.json 所在；包 SID 路径唯一来源）
@@ -30,7 +30,7 @@ function Get-WdcCliChoiceFile {
 }
 
 function Test-WdcCliChosen {
-    # 纯函数：不依赖 common.ps1（profile 漂移提示亦读本面）
+    # 纯函数：不依赖 common.ps1
     $f = Get-WdcCliChoiceFile
     if (-not (Test-Path -LiteralPath $f)) { return $true }
     try { return ((Get-Content -LiteralPath $f -Raw | ConvertFrom-Json).install -ne $false) } catch { return $true }
@@ -38,7 +38,7 @@ function Test-WdcCliChosen {
 
 function Get-DotfileRenderContent {
     # 渲染内容单一来源（工单07）：模板原文重建（LF+尾换行，与仓库模板字节形态一致）；模板含
-    # wdc-cli 标记段且用户选择不装 CLI 时剥除标记段（含边界行）。六方共读同一变换，落点判定不破坏
+    # wdc-cli 标记段且用户选择不装 CLI 时剥除标记段（含边界行）。各方共读同一变换，落点判定不破坏
     param([Parameter(Mandatory)][string]$Source)
     $lines = @(Get-Content -LiteralPath $Source)
     $marked = @($lines | Where-Object { $_ -match 'wdc-cli:(begin|end)' }).Count -gt 0
@@ -129,7 +129,7 @@ function Test-JsonSemanticEqual {
 }
 
 function Test-DotfileInSync {
-    # 落点状态三态（ADR-0015 渲染拷贝模型的单一判定，install/verify/triage/status/profile 六方共读）：
+    # 落点状态三态（ADR-0015 渲染拷贝模型的单一判定，install/verify/triage/status/inventory/exit 共读）：
     #   ok     = 实体文件且内容与模板一致（Get-FileHash 比对；JSON 族字节不符时降一层语义等价——见下）
     #   absent = 落点不存在（未安装——重跑 bootstrap 渲染即收敛）
     #   drift  = 内容不符；落点是符号链接/其它链接（旧安装形态或外来链接——迁移信号，残形可再造不备份）

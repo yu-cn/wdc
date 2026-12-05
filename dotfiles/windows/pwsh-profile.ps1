@@ -117,7 +117,7 @@ function gl { git log --oneline --graph --decorate -20 }
 function gd { git diff }
 function gco { param([string]$Branch) git checkout $Branch }
 
-# --- wdc-cli:begin ---（工单07：选择不装 CLI 时渲染期剥除本段至 end 标记——函数/补全/漂移提示）
+# --- wdc-cli:begin ---（工单07：选择不装 CLI 时渲染期剥除本段至 end 标记——函数/补全）
 # --- wdc：一键工具（薄包装；全部逻辑在仓库 scripts/wdc.ps1，工单 20——单一来源防漂移）---
 function wdc {
     $repo = (Get-Content "$HOME\.wdc" -ErrorAction SilentlyContinue | Select-Object -First 1)
@@ -143,27 +143,6 @@ Register-ArgumentCompleter -CommandName wdc -ScriptBlock {
         Where-Object { $_ -like "$wordToComplete*" }
 }
 
-# --- dotfiles 漂移即时提示（工单24，ADR-0015 口径）：开新终端即见，零漂移静默 ---
-# 信号一「落点漂移」：落点内容 ≠ 模板（机器侧直改渲染物或模板更新未重渲染）——经 ~/.wdc 指针
-#   dot-source 落点映射后逐项 hash 比对（映射内皆小文件，毫秒级；子作用域加载，映射函数不落会话）
-# 信号二「未提交模板编辑」：git porcelain——「改完记得 commit」红线提醒，非误报（工单24 Comments 定性）
-# --no-optional-locks：不与并行运行的 lazygit/starship 抢 index 锁（只读探测的标准姿势）
-$__wdcRepo = Get-Content "$HOME\.wdc" -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($__wdcRepo -and (Test-Path (Join-Path $__wdcRepo 'scripts\lib\dotfiles-map.ps1'))) {
-    $__driftNames = & {
-        . (Join-Path $__wdcRepo 'scripts\lib\dotfiles-map.ps1')
-        $names = @()
-        foreach ($m in (Get-DotfilesMap)) {
-            $src = Join-Path (Join-Path $__wdcRepo 'dotfiles') $m.Source
-            if ((Test-DotfileInSync -Source $src -Target $m.Target) -ne 'ok') { $names += $m.Name }
-        }
-        $names -join '、'
-    }
-    if ($__driftNames) {
-        Write-Host "wdc: dotfiles 落点漂移（$__driftNames）——重跑 bootstrap 渲染，或 wdc triage 分流" -ForegroundColor Yellow
-    }
-    $__uncommitted = @(git --no-optional-locks -C "$__wdcRepo" status --porcelain -- dotfiles/).Count
-    if ($__uncommitted -gt 0) { Write-Host "wdc: dotfiles 模板有 $__uncommitted 处未提交编辑——commit 收口" -ForegroundColor Yellow }
-}
-Remove-Variable __wdcRepo, __driftNames, __uncommitted -ErrorAction SilentlyContinue
+# 开终端 dotfiles 漂移横幅（工单24）已撤出启动路径（legacy-debt 工单07）：ADR-0009 下漂移是合法状态，
+# 渲染拷贝后仓库也不可能被写穿——落点漂移改由 wdc status / wdc plan / wdc triage 按需呈现
 # --- wdc-cli:end ---

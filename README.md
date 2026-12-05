@@ -64,7 +64,7 @@ Node 归 **mise**（默认 `node@lts` 随收敛更新）、Python 归 **uv**—�
 平台配置归 WDC（[ADR-0008](docs/adr/0008-wsl-platform-config-declared.md)）：`.wslconfig`（VM 形态——mirrored 网络 / dnsTunneling / 内存回收 / 稀疏 vhdx / virtiofs，核数与内存配额按机器事实公式渲染）+ `/etc/wsl.conf`（保护合并 `[boot]` systemd / `[user]` default，未管理段保护不碰）；发行版内环境委托姊妹仓库 [LDC](https://github.com/yu-cn/ldc)——apt 包 / gh / Docker Engine / uv / mise / Starship / Linux dotfiles / 默认 shell（单一实现，LDC-0007/0021）
 
 **dotfiles**（[dotfiles/](dotfiles/)，渲染拷贝安装（[LDC ADR-0015](https://github.com/yu-cn/ldc/blob/main/docs/adr/0015-copy-render-not-symlink.md)），旧文件备份 `*.bak`）
-gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash 统一提示符；WSL bash 侧由姊妹仓库 LDC 的同名模板管）· pwsh profile（`wdc` 命令补全与 dotfiles 漂移提示）· Windows Terminal settings.json · bashrc（Git Bash；Linux bashrc 归 LDC）· .wslconfig（模板在 dotfiles，机器派生值公式渲染归 lib/wslconfig.ps1，ADR-0008）
+gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash 统一提示符；WSL bash 侧由姊妹仓库 LDC 的同名模板管）· pwsh profile（`wdc` 命令补全）· Windows Terminal settings.json · bashrc（Git Bash；Linux bashrc 归 LDC）· .wslconfig（模板在 dotfiles，机器派生值公式渲染归 lib/wslconfig.ps1，ADR-0008）
 
 </details>
 

@@ -66,10 +66,10 @@ fi
 # --- zoxide: z 命令智能跳目录 ---
 command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
 
-# --- starship 提示符（三 shell 统一主题；二进制缺失时静默跳过）---
+# --- starship 提示符（与 pwsh 共用同一份 starship.toml；二进制缺失时静默跳过）---
 command -v starship >/dev/null 2>&1 && eval "$(starship init bash)"
 
-# --- wdc-cli:begin ---（工单07：选择不装 CLI 时渲染期剥除本段至 end 标记——函数/补全/漂移提示）
+# --- wdc-cli:begin ---（工单07：选择不装 CLI 时渲染期剥除本段至 end 标记——函数/补全）
 # --- wdc: 一键工具（薄包装；全部逻辑在仓库 scripts/wdc.ps1，工单 20——单一来源防漂移）---
 wdc() {
     local repo
@@ -96,38 +96,8 @@ _wdc_completions() {
 }
 complete -F _wdc_completions wdc
 
-# --- dotfiles 漂移即时提示（工单24，ADR-0015 口径）：开新终端即见，零漂移静默（与 pwsh profile 同款）---
-# 信号一「落点漂移」：落点内容 ≠ 模板——bash 无法 dot-source ps1，经一次性 pwsh -NoProfile 读
-#   单一来源映射逐项 hash 比对（~350ms 启动换单源）；WSL 侧无 pwsh 时静默跳过
-# 信号二「未提交模板编辑」：git porcelain——「改完记得 commit」红线提醒，非误报（工单24 Comments 定性）
-# 交互守卫 [[ $- == *i* ]]：ZCode 等 agent 会话的宿主 shell 是 Git Bash（bash -lc，非交互）——
-#   每个工具调用孵化一次 pwsh 子进程=0.35s/次的会话税（2026-11-01 实测），banner 对 agent 无用；
-#   真终端打开时照常提醒，agent 侧需要时显式跑 wdc status
-if [[ $- == *i* ]] && [ -f "$HOME/.wdc" ]; then
-    _wdc_repo=$(head -n 1 "$HOME/.wdc")
-    if [ -f "$_wdc_repo/scripts/lib/dotfiles-map.ps1" ]; then
-        if command -v pwsh >/dev/null 2>&1; then
-            # 仓库路径经环境变量传入（-Command 会把后续参数并进命令串，$args 不可靠）；
-            # 须独立 export——`VAR=x var=$(pwsh …)` 前缀赋值不进命令替换子壳（实测 pwsh 读到空值）
-            export WDC_REPO="$_wdc_repo"
-            _wdc_drift=$(pwsh -NoProfile -NonInteractive -Command '
-                $repo = $env:WDC_REPO
-                & {
-                    . (Join-Path $repo "scripts/lib/dotfiles-map.ps1")
-                    $n = 0
-                    foreach ($m in (Get-DotfilesMap)) {
-                        $src = Join-Path (Join-Path $repo "dotfiles") $m.Source
-                        if ((Test-DotfileInSync -Source $src -Target $m.Target) -ne "ok") { $n++ }
-                    }
-                    $n
-                }' 2>/dev/null)
-            unset WDC_REPO
-            [ "${_wdc_drift:-0}" -gt 0 ] 2>/dev/null && printf '\033[33mwdc: dotfiles 落点漂移 %s 项——重跑 bootstrap 渲染或 wdc triage 分流\033[0m\n' "$_wdc_drift"
-        fi
-        _wdc_n=$(git --no-optional-locks -C "$_wdc_repo" status --porcelain -- dotfiles/ 2>/dev/null | wc -l)
-        [ "${_wdc_n:-0}" -gt 0 ] && printf '\033[33mwdc: dotfiles 模板有 %s 处未提交编辑——commit 收口\033[0m\n' "$_wdc_n"
-    fi
-    unset _wdc_repo _wdc_drift _wdc_n
-fi
+# 开终端 dotfiles 漂移横幅（工单24）已撤出启动路径（legacy-debt 工单07）：ADR-0009 下漂移是合法状态，
+# 渲染拷贝后仓库也不可能被写穿——此前每次开终端为此孵化一个 pwsh 子进程；漂移改由 wdc status / wdc plan /
+# wdc triage 按需呈现
 # --- wdc-cli:end ---
 
