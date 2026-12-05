@@ -1,6 +1,6 @@
 # 07 根因已消失的守卫与姿态张力——去留清单（8 项，待主人裁定）
 
-Status: ready-for-human
+Status: done
 Type: task
 
 ## 问题
@@ -22,9 +22,19 @@ Type: task
 
 ## 验收
 
-- [ ] 主人逐项裁定（删 / 留 / 另议），结论记入本票 Comments
-- [ ] 裁定为「删 / 改」的项另开执行票或直接小修 commit main
+- [x] 主人逐项裁定（删 / 留 / 另议），结论记入本票 Comments
+- [x] 裁定为「删 / 改」的项另开执行票或直接小修 commit main
 
 ## Comments
 
 - 2026-12-05（LETH 会话，开票）：分析报告把 1–5、7 列为「低风险的行为变更，请你裁定」、6 列为「值得复核的边界项」、8 列为「悬而未决的候选」——均未给确定处置建议，故只开票。
+- 2026-12-05（裁定，主人「按你建议帮我全部搞定」——逐项按倾向定，证据随项）：
+  1. **删**。声明面无任何 dotnet 包，断言只会在未装该运行时的机器上无条件 FAIL。——`efa76aa`；`wdc verify -Quick` 第 3 节不再出现 .NET 行。
+  2. **删**，坑14③ 补根治标注。——`efa76aa`。③ etc\gitconfig 校验/还原步摘除；内嵌的 11 项系统配置快照留指针（`8217b61:scripts/adhoc/git-upgrade-task.ps1`）。
+  3. **摘**。——`efa76aa`。status 的 `skipped-elevated` 分支（状态行 + SKIP 提示）移除，与 verify 口径对齐。
+  4. **删**，注释改真，坑15 补注。——`efa76aa`。实测不对称：同一死链形态下 Windows（Git for Windows）clone rc=128，WSL/Ubuntu git 2.53 的 clone / status / fetch 均 rc=0——预清在其运行环境里没有保护对象。
+  5. **删该行**。——`efa76aa`。mise doctor 报 shims 在 `%LOCALAPPDATA%\mise\shims`，install-languages.ps1 已写入用户 PATH，`mise activate bash` 亦自行前置；activate 行保留。
+  6. **移出启动路径**。——`2673ba6`。ADR-0009 修订标注；可见性归 `wdc status` / `wdc plan` / `wdc triage`；工单24 补档案注记。LETH 实测交互式 Git Bash 开壳 3.0s→2.2s。
+  7. **按安装形态分流**。——`327e795`。倾向原为「先在 MSI 机实测确认，再定」：本机已是 MSIX，无处复现；坑19（2026-11-21 LETH 实录，当时为 MSI 形态）已把事实入档，据此实现——MSI 机给 `docs/upgrade-v1.md` 的手动两步，MSIX 机原提示不动。**未实测：MSI 分支未在真机跑过**（形态判定六种路径 + 指引文案离线测 11/11）。
+  8. **留**，零改动。`ezwinports.make` 4.4.1、`JesseDuffield.lazygit` 0.66.3 在位；pwsh 历史 1020 行里 `make` 2 次、`lazygit` 1 次、`lg` 0 次，Git Bash 历史零命中——使用频率低不构成删除理由。主人 2026-11-01 的判断（make「无害可留」、lazygit「去留等实测」）此后无新反证，lazygit 又是 10-20 应主人要求吸收的——沿用「留」，不替主人改既有判断。
+- 存量机影响（CHANGELOG 已答）：bashrc 与 pwsh profile 模板有变，与工单05 同一批文件，下次 `wdc sync` 重渲染前 `wdc verify` 至多 5 项落点断言为 FAIL，重渲染后恢复。五次提交的 pre-commit validate 全绿。

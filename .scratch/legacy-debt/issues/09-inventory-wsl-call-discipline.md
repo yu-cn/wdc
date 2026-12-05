@@ -1,6 +1,6 @@
 # 09 inventory-machine 裸 wsl.exe 调用收敛到有界调用纪律
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -18,8 +18,11 @@ Type: task
 
 ## 验收
 
-- [ ] 本机（非提权）实跑盘点，WSL 小节输出与改前一致
-- [ ] `git grep '& wsl.exe'` 在 `scripts/` 下仅剩 `common.ps1` 内部实现
-- [ ] validate 全绿
+- [x] 本机（非提权）实跑盘点，WSL 小节输出与改前一致
+- [x] `git grep '& wsl.exe'` 在 `scripts/` 下仅剩 `common.ps1` 内部实现
+- [x] validate 全绿
 
 ## Comments
+
+- 2026-12-05 实施完毕（`9f8f86e`）。五处裸管道捕获改走 `Invoke-WslBounded` / `Get-WslDistros`（60s 上限、关 stdin、临时文件捕获）；读不到 `/etc/wsl.conf` 时明示一行（此前静默）。dot-source `common.ps1` 带入 `Set-StrictMode Latest`——WT profiles 段改 `-AsHashtable` 字典访问（可缺省键不抛）。
+- 验证：改前基线 vs 改后，LETH 非提权实跑整份报告逐行一致，仅首行时间戳与 `wsl -l -v` 表格行的首部缩进不同（有界调用面统一 Trim，顺带避免 markdown 把缩进行渲染成代码块）；`git grep '& wsl.exe' -- scripts/` 零命中（`install-wsl.ps1` 两处 `Start-Process wsl.exe` 本就走 `Wait-WdcProcess` 有界等待、不捕获输出，不计）；pre-commit validate 全绿。

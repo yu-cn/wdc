@@ -1,6 +1,6 @@
 # 08 wsl.conf 声明键退出面缺口——两键无人回收
 
-Status: ready-for-human
+Status: done
 Type: task
 
 ## 问题
@@ -24,7 +24,12 @@ ADR-0008（2026-11-14）把 `/etc/wsl.conf` 的两个声明键（`[boot] systemd
 
 ## 验收
 
-- [ ] 主人裁定 a / b / c，结论记入 Comments
-- [ ] 选 a 或 c 则另开执行票；选 b 则 ADR-0010 补一句如实声明
+- [x] 主人裁定 a / b / c，结论记入 Comments
+- [x] 选 a 或 c 则另开执行票；选 b 则 ADR-0010 补一句如实声明
 
 ## Comments
+
+- 2026-12-05（裁定，主人「按你建议帮我全部搞定」→ **a**）：`wdc exit -WithWsl` 自己摘两键。理由：wsl.conf 管理权 11-14 已收归 WDC（ADR-0008），LDC 侧明示不碰——b 让「完整退出」承诺留永久缺口，c 没有承接方。失败模式（发行版未装 / 未初始化、发行版内 root 编辑）用保护摘除收敛：只摘仍等于声明值的键，机器侧改过值的保留并报告；调用走 `Invoke-WslScript` 有界面（与 bootstrap 提权回合的 WSL 阶段同姿势）。
+- 落地 `373cc37`。验收第二款「另开执行票」以本票直接落地替代——主人要求一次做完。跨仓落点（cli-parity 的 exit 行）见工单11。
+- 验证：单测 23/23（合并 8 + 摘除 10 + 编排 5）；exit 脚本编排桩测 + 角色端到端 20/20——端到端经真实 wsl.exe → `setup-ubuntu.sh` → lib，对临时文件操作（非 root 被拒 / root 摘除后只剩未管理段 / 幂等 / 摘空删文件），真实 `/etc/wsl.conf` 未动；`wdc exit -WithWsl` 非交互预演 exit 0、零变更；validate 全绿。
+- **未实测**：真机上带 `-Yes -WithWsl` 的完整退出没有跑（破坏性，且本机 WSL 环境在用）；摘键后 systemd 不再随发行版启动的后果只按已知机制写进计划文案与 README。
