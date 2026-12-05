@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+> 历史包袱清偿批（legacy-debt 工单01–11）+ wsl.conf 退出面补齐：撤除根因已消失的五处守卫、开终端漂移横幅撤出启动路径、`wdc exit -WithWsl` 保护摘除 wsl.conf 声明键，另修六项现行缺陷，validate 增两道关卡（仓内路径引用断言、`.wslconfig` 备份语义单测）；无破坏性变更。验证锚点：全环 CI run 47534229312 全绿（bootstrap → 幂等重跑 → verify → 快照断言 → clean-legacy 零发现 → exit 全退 → 退了→装），例行腿 run 47508491711 亦绿。
+
 ### Added
 - validate 增「仓内路径引用」断言（legacy-debt 工单06）：脚本与配置里指向仓内文件的字面路径若已不存在，提交即红。机制退役漏清引用此前三起同根——vp 退役留下指向已删文件的 `.gitattributes` 规则、上游检查迁址后基线路径没跟上、让位批删了扩展清单却漏改 verify（致 v1.0.0 的 `wdc verify` 必红，v1.0.1 才补）——此后在提交时拦。口径从严防误报：`.md` 的史档性引用与运行期 `*.log` 不计
 - `wdc exit -WithWsl` 保护摘除 wsl.conf 声明键（legacy-debt 工单08）：`[boot] systemd` / `[user] default` 两键由 WDC 写入，此前却没有任何工具回收——`ldc exit` 不碰 wsl.conf，退出时只打印 root 手工指引。现随 `-WithWsl` 一并摘除：只摘仍等于声明值的键，机器侧改过值的保留并报告，未管理的段与注释不碰；摘空的段连段头摘、摘空的文件删除，`wsl --shutdown` 后生效。**注意**：摘除后 systemd 不再随发行版启动，LDC 装的 Docker Engine 依赖它——打算连发行版内环境一起退的，先在发行版内 `ldc exit`；发行版卸载（`wsl --unregister`）仍永不代跑
@@ -211,7 +215,8 @@
 ### Added
 - 开源基线（[v0.1.0](https://github.com/yu-cn/wdc/releases/tag/v0.1.0)）：MIT、README 门面化、CONTRIBUTING、fork 跟随指南；裸机入口降门槛（PowerShell 5.1 自举 PowerShell 7）；WSL 侧 Docker Engine 纳入默认；pre-commit 钩子接线 + verify 断言 + dotfiles 漂移即时提示；fresh-machine 手动冒烟工作流
 
-[Unreleased]: https://github.com/yu-cn/wdc/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/yu-cn/wdc/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/yu-cn/wdc/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/yu-cn/wdc/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/yu-cn/wdc/compare/v0.14.0...v1.0.0
 [0.14.0]: https://github.com/yu-cn/wdc/compare/v0.13.0...v0.14.0
