@@ -149,7 +149,6 @@ $null = Invoke-Stage 'Stage 3/7 - Apply 应用声明配置' {
     # （瓶颈是 winget 每次调用的固定开销），漂移>0 时反而多付一次——已回退，维持直接应用。
     foreach ($domain in $domainOrder) {
         $file = Join-Path $PSScriptRoot "configs/$domain.winget"
-        if (-not (Test-Path $file)) { Write-Step $domain 'SKIP' '尚未创建（后续工单）'; continue }
         # pre-install 快照（exit-mechanism 工单01）：首次 apply base-windows 前一次性导出原值——
         # wdc exit 的还原基准层；marker 幂等，存量机记「快照缺席」（宁缺毋假）
         if ($domain -eq 'base-windows') {
@@ -179,11 +178,7 @@ $null = Invoke-Stage 'Stage 3/7 - Apply 应用声明配置' {
 # ---------------------------------------------------------------------------
 $null = Invoke-Stage 'Stage 4/7 - 用户级安装（语言默认环境）' {
     if ($ValidateOnly) { Write-Step '用户级安装' 'SKIP' '-ValidateOnly 模式不执行'; return $true }
-    $allOk = $true
-    foreach ($s in 'install-languages.ps1') {
-        if (-not (Invoke-Subscript -Label $s -Path (Join-Path $PSScriptRoot "scripts/$s"))) { $allOk = $false }
-    }
-    return $allOk
+    return (Invoke-Subscript -Label 'install-languages.ps1' -Path (Join-Path $PSScriptRoot 'scripts/install-languages.ps1'))
 }
 
 # ---------------------------------------------------------------------------
@@ -214,12 +209,7 @@ $null = Invoke-Stage 'Stage 6/7 - WSL 侧（安装编排 + 发行版环境）' {
 # ---------------------------------------------------------------------------
 $null = Invoke-Stage 'Stage 7/7 - Dotfiles 安装' {
     if ($ValidateOnly) { Write-Step 'dotfiles' 'SKIP' '-ValidateOnly 模式不执行'; return $true }
-    $installer = Join-Path $PSScriptRoot 'scripts/install-dotfiles.ps1'
-    if (-not (Test-Path $installer)) {
-        Write-Step 'dotfiles' 'SKIP' 'install-dotfiles.ps1 尚未创建（工单 02）'
-        return $true
-    }
-    if (-not (Invoke-Subscript -Label 'install-dotfiles.ps1' -Path $installer)) { return $false }
+    if (-not (Invoke-Subscript -Label 'install-dotfiles.ps1' -Path (Join-Path $PSScriptRoot 'scripts/install-dotfiles.ps1'))) { return $false }
     # pre-commit 钩子接线（工单23）：collaboration 承诺的「钩子把关」此前靠手工接线、实测主机未接——
     # 每次 bootstrap 幂等确保（repo-local 配置，不动全局）
     & git -C $PSScriptRoot config core.hooksPath .githooks

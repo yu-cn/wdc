@@ -39,10 +39,9 @@ function Invoke-Subscript {
     # bootstrap 各阶段共用的机械（此前 8 处调用点各写一遍四步样板，细节微妙不一）
     param(
         [Parameter(Mandatory)][string]$Label,
-        [Parameter(Mandatory)][string]$Path,
-        [string[]]$ArgumentList = @()
+        [Parameter(Mandatory)][string]$Path
     )
-    $out = & pwsh -NoProfile -File $Path @ArgumentList 2>&1
+    $out = & pwsh -NoProfile -File $Path 2>&1
     $code = $LASTEXITCODE
     $out | ForEach-Object { Write-Host $_ }
     if ($code -eq 0) { Write-Step $Label 'OK'; return $true }
@@ -81,7 +80,7 @@ function Test-WingetExitCode {
     # configure 只认 0——回 1 未实证（官方配置错误均为 0x8A15C00x HRESULT，日志亦无实例），宁严勿松，实测良性再放宽（工单06）
     param(
         [Parameter(Mandatory)][int]$ExitCode,
-        [ValidateSet('validate', 'configure', 'upgrade')][string]$Operation = 'validate'
+        [ValidateSet('validate', 'configure')][string]$Operation = 'validate'
     )
     if ($ExitCode -eq 0) { return $true }
     if ($Operation -eq 'validate' -and $ExitCode -eq 1) { return $true }
@@ -303,19 +302,18 @@ function Get-WdcConvergenceLedger {
 # （宁缺毋假）——manifest 记 skipped-already-converged。机器本地状态，不入仓库（ADR-0004）。
 # ---------------------------------------------------------------------------
 function Export-WdcPreInstallSnapshot {
+    # 无参数面：快照目录与声明文件是固定事实（legacy-debt 工单02 收敛——曾有 -Fresh / -Dir / -DomainFile
+    # 三个诊断参数，全仓无调用方，其中 -Fresh 会把已应用值误存为「pre-install」，一并撤除）。
+    # 保留 CmdletBinding + 空 param()：显式参数块才进入高级函数的严格绑定，误传旧参数名即报错、不被静默吞进 $args
     [CmdletBinding()]
-    param(
-        # Fresh 仅供测试/诊断（跳过存量机判定）——对默认目录上已收敛的机器用 Fresh 会把
-        # WDC 已应用值误存为「pre-install」，生产路径（bootstrap）一律无参调用。
-        [string]$Dir = (Join-Path $env:LOCALAPPDATA 'wdc\pre-install'),
-        [string]$DomainFile = (Join-Path $PSScriptRoot '..\..\configs\base-windows.winget'),
-        [switch]$Fresh
-    )
+    param()
+    $Dir = Join-Path $env:LOCALAPPDATA 'wdc\pre-install'
+    $DomainFile = Join-Path $PSScriptRoot '..\..\configs\base-windows.winget'
     $manifest = Join-Path $Dir 'manifest.json'
     if (Test-Path -LiteralPath $manifest) {
         return @{ Status = 'OK'; Note = '快照已在（marker 幂等跳过）' }
     }
-    if (-not $Fresh -and (Test-Path -LiteralPath (Get-WdcConvergenceLedgerFile))) {
+    if (Test-Path -LiteralPath (Get-WdcConvergenceLedgerFile)) {
         New-Item -ItemType Directory -Path $Dir -Force | Out-Null
         @{ status = 'skipped-already-converged'; at = (Get-Date -Format 'o') } |
             ConvertTo-Json | Set-Content -LiteralPath $manifest -Encoding utf8

@@ -9,7 +9,6 @@
 param(
     [switch]$ValidateOnly,
     [switch]$NoElevate,
-    [switch]$ElevatedPass,  # 内部参数：与 main 保持一致，原样转发
     [switch]$SkipValidate,  # 工单02：wdc sync 无更新场景（HEAD==origin/main，CI 已把关），转发给 main 降级 Stage 2
     [switch]$NoCli,         # 工单07：预设「不装 wdc CLI」（跳过首跑提问）
     [switch]$Cli            # 工单07：预设「装」（跳过提问；默认即装，此旗标只为免问）
@@ -98,6 +97,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
 }
 
 # 参数原样转发（switch 还原为字符串，-File 调用下由 main 重新绑定）
+# （提权子回合标记 -ElevatedPass 不经本层：提权重启由 bootstrap-main.ps1 直接指向自身，48f2217 分层后即如此）
 # --- wdc CLI 注入选择（v1-program 工单07）：首跑问一次记 cli.json，此后不再问 ---
 # 旗标预设优先；非交互（CI/管道）默认装；ValidateOnly 不问不记（无副作用承诺）。
 # 选择在入口层（提权子回合之前）落定——渲染层只读状态（单一事实源），提权链零透传
@@ -118,7 +118,6 @@ if (-not (Test-Path $cliJson) -and -not $ValidateOnly) {
 $fwd = @()
 if ($ValidateOnly) { $fwd += '-ValidateOnly' }
 if ($NoElevate)    { $fwd += '-NoElevate' }
-if ($ElevatedPass) { $fwd += '-ElevatedPass' }
 if ($SkipValidate) { $fwd += '-SkipValidate' }
 & pwsh -NoProfile -ExecutionPolicy Bypass -File $mainScript @fwd
 exit $LASTEXITCODE

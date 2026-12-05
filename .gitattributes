@@ -1,8 +1,8 @@
-# dotfiles 经符号链接被 WSL 侧 git 读取：必须 LF，否则 include 等带路径的值被 \r 破坏（工单14）
+# dotfiles 钉 LF：bashrc 由 Git Bash 执行，CRLF 会让 bash 把 \r 当命令名；模板字节形态与落点渲染判定同源
+#（符号链接时代「WSL 侧 git 经链接读取」的理由已随渲染拷贝退役，LDC ADR-0015——规则本身仍然必要）
 dotfiles/** text eol=lf
 # shell 脚本由 WSL bash 执行：CRLF 会让 bash 把 \r 当命令名（同一族防护）
 *.sh text eol=lf
-configs/vp-version text eol=lf
 # 二进制资产不参与行尾归一——上面的 dotfiles/** 文本规则会误伤它们（ubuntu.ico 曾被洗掉 2 字节，2026-10-22 实录）
 *.ico binary
 # README 首屏演示 GIF 同族豁免（v070-parity；asciinema v2 源文件 demo.cast 保持文本 LF）

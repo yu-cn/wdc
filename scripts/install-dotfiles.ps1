@@ -92,9 +92,9 @@ function Install-Dotfile {
 }
 
 # ---------------------------------------------------------------------------
-# 1/3 · 身份文件（~/.gitidentity）
+# 1/2 · 身份文件（~/.gitidentity）
 # ---------------------------------------------------------------------------
-Write-Phase 'Dotfiles 1/3 - 身份文件（~/.gitidentity）'
+Write-Phase 'Dotfiles 1/2 - 身份文件（~/.gitidentity）'
 $identityPath = Join-Path $HOME '.gitidentity'
 if (Test-Path $identityPath) {
     Write-Step '.gitidentity' 'OK' '已存在'
@@ -121,9 +121,9 @@ if (Test-Path $identityPath) {
 }
 
 # ---------------------------------------------------------------------------
-# 2/3 · Windows 侧渲染拷贝（ADR-0015）
+# 2/2 · Windows 侧渲染拷贝（ADR-0015）
 # ---------------------------------------------------------------------------
-Write-Phase 'Dotfiles 2/3 - Windows 侧渲染拷贝'
+Write-Phase 'Dotfiles 2/2 - Windows 侧渲染拷贝'
 # 落点清单来自 Get-DotfilesMap 单一来源（verify 断言、triage 分流、status 盘点与 profile 提示同读一份，防多面漂移）
 foreach ($m in (Get-DotfilesMap)) {
     Install-Dotfile -Source (Join-Path $dotfilesRoot $m.Source) -Target $m.Target
@@ -159,10 +159,4 @@ if (-not (Test-Path $wdcPtr) -or ((Get-Content $wdcPtr -Raw -ErrorAction Silentl
 foreach ($cacheItem in (Install-WdcInitCache -CacheDir (Get-WdcInitCacheDir))) {
     Write-Step "init-cache/$($cacheItem.Tool)" $cacheItem.State $cacheItem.Detail
 }
-
-# ---------------------------------------------------------------------------
-# 3/3 · WSL 侧（占位说明）
-# ---------------------------------------------------------------------------
-Write-Phase 'Dotfiles 3/3 - WSL 侧'
-Write-Step 'WSL dotfiles' 'SKIP' '由 WSL 阶段负责（LDC 接管，ADR-0015 渲染拷贝）'
 exit 0
