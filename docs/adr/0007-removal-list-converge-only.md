@@ -22,3 +22,5 @@
 - **只摘 .NET + Go**（主人原话最小集）：同类雷仍在（Node/nvm/Oh My Posh 对公众、对自留地），原则没有贯彻。
 
 代价与边界：verify 删 oh-my-posh / nvm 目录 / .NET SDK 三条「已卸」断言，保留 VSCode 单版本（仍在清单）与 .NET Desktop 运行时保留（保护性）；「先装后拆」顺序语义失效，Stage 5 改为收敛执法（幂等、全用户级、无提权依赖）；vp 托管模式下 system node 若在由 PATH 优先级裁决，不再靠卸载兜底（`node 走 vp shim` 断言仍在，FAIL 按机器 PATH 自留地处置）；Stage 3 注册表收敛（远程桌面关闭等）是声明状态本体，本轮不动，README 披露覆盖。编号说明：本 ADR 与 LDC 侧 ADR-0007（双仓统筹）同号不同物——双仓共用决策落 LDC 编号（dev-standard §3），WDC 侧代码注释中的既有裸引用均指 LDC 侧，已就地加「LDC」限定词。
+
+**修订标注（2026-12-05，legacy-debt 工单04，主人定夺「按建议执行」）**：常驻清单再收一刀，只剩迁移冲突一项（VSCode 商店 MSIX）。①「自清理」类（WT fragments：上游注入的 ComfortShell/DevConfig 与 ADR-0006 退役片段）撤出 bootstrap 常驻路径——本仓片段机制 10-22 退役、早于首个 tag，上游注入物按本文划分属机器史，两主人机早已清空，保留只是空转。② 同批撤出 vp 退役迁移（三布局目录 + 用户 PATH）：它是 2026-10-31 vp→mise 换轨时加进清单的，当时既未回写本 ADR、也未进 README 披露面——自行使用 vp 的 fork 用户会在不知情下被删目录，与「清单外一概不碰」相悖；主人两机 2026-11-01 已收口（工单39）。两类残留统一归 `wdc clean-legacy` 按签名清扫（默认只报告，`-Fix` 才清 SafeToFix 项；此前与随航清理同清单并存、靠手工同步）。存量机影响：≤v0.8.0 升级用户的 vp / fragment 清理不再随 bootstrap 自动发生，走 `docs/upgrade-v1.md` 既有步骤 `wdc clean-legacy` → `-Fix`；`wdc exit` T2 仍自动跑 `clean-legacy -Fix`。

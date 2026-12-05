@@ -182,9 +182,10 @@ $null = Invoke-Stage 'Stage 4/7 - 用户级安装（语言默认环境）' {
 }
 
 # ---------------------------------------------------------------------------
-# Stage 5/7 · 移除清单（自清理 + 迁移冲突，ADR-0007——幂等、全用户级，无「先装后拆」依赖）
+# Stage 5/7 · 移除清单（迁移冲突，ADR-0007——幂等、全用户级，无「先装后拆」依赖）。
+# 历史机制残留（fragments / vp）不在常驻路径：归 wdc clean-legacy 按签名清扫（ADR-0007 修订标注）
 # ---------------------------------------------------------------------------
-$null = Invoke-Stage 'Stage 5/7 - 移除清单（自清理+迁移冲突）' {
+$null = Invoke-Stage 'Stage 5/7 - 移除清单（迁移冲突）' {
     if ($ValidateOnly) { Write-Step '移除清单' 'SKIP' '-ValidateOnly 模式不执行'; return $true }
     return (Invoke-Subscript -Label 'remove-leftovers.ps1' -Path (Join-Path $PSScriptRoot 'scripts/remove-leftovers.ps1'))
 }
