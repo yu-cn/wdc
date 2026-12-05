@@ -40,7 +40,13 @@ foreach ($m in 'nvm','fnm','volta','scoop','choco','mise','asdf') {
 KV 'NVM_HOME(env)' $([Environment]::GetEnvironmentVariable('NVM_HOME', 'User') ?? '无')
 
 Section 'WSL'
-(& wsl.exe -l -v) 2>$null | ForEach-Object { $_ -replace "`0", '' } | Where-Object { $_.Trim() }
+# wsl.exe 一律走 common.ps1 的有界调用面（坑①纪律；legacy-debt 工单09 收敛——此前本节五处裸管道捕获
+# 管道捕获在提权上下文会挂死且无界）：临时文件捕获、关 stdin、带超时。退出码非 0 的输出不取——stderr 与
+# stdout 同捕获，「ls: cannot access…」一类报错行不得混进报告。common.ps1 带 Set-StrictMode Latest，
+# 本脚本其余写法须严格模式可运行（可缺省的 JSON 键走 -AsHashtable 字典访问）
+. (Join-Path $PSScriptRoot 'lib\common.ps1')
+$invLv = Invoke-WslBounded -ArgumentList @('-l', '-v') -TimeoutSeconds 60
+if ($null -ne $invLv -and $invLv.Exit -eq 0) { $invLv.Lines }
 # WSL 平台配置现状补录（ADR-0008，工单03）：.wslconfig（声明面：渲染事实+一致性）/ wsl.conf（全文）/
 # DNS 姿态探测（自留地现状、非断言——dnscrypt 三层定性机器自留地，跨机差异靠盘点呈现）
 . (Join-Path $PSScriptRoot 'lib/wslconfig.ps1')
@@ -51,14 +57,18 @@ if (Test-Path -LiteralPath $invPaths.Target) {
     $invSync = if ((Get-Content -LiteralPath $invPaths.Target -Raw) -eq (Get-WslConfigRendered -RepoRoot $invRepo)) { 'ok' } else { 'drift' }
     KV '.wslconfig' "在位 [$invSync]（机器 $($invFacts.Cores) 核/$($invFacts.PhysicalGb)GB → 渲染 $($invFacts.Processors) 核/$($invFacts.MemoryGb)GB）"
 } else { KV '.wslconfig' '不存在' }
-$invDistros = (& wsl.exe -l -q) 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() } | Where-Object { $_ }
+$invDistros = @(Get-WslDistros)
 if ($invDistros -contains 'Ubuntu') {
     "`n### wsl.conf（全文）`n"
-    (& wsl.exe -d Ubuntu -e cat /etc/wsl.conf) 2>$null | ForEach-Object { $_ -replace "`0", '' } | Where-Object { $_.Trim() } | ForEach-Object { "- $_" }
+    $invConf = Invoke-WslBounded -ArgumentList @('-d', 'Ubuntu', '-e', 'cat', '/etc/wsl.conf') -TimeoutSeconds 60
+    if ($null -ne $invConf -and $invConf.Exit -eq 0) { $invConf.Lines | ForEach-Object { "- $_" } }
+    else { '- （读不到 /etc/wsl.conf）' }
     "`n### DNS 姿态探测（自留地现状，ADR-0008）`n"
-    $invDns = (& wsl.exe -d Ubuntu -e dpkg-query -W -f='${Status}' dnscrypt-proxy) 2>$null | ForEach-Object { $_ -replace "`0", '' }
-    KV 'dnscrypt-proxy(apt)' ("$invDns" -match 'install ok installed' ? '已装' : '未装')
-    $invDropins = (& wsl.exe -d Ubuntu -e ls /etc/systemd/resolved.conf.d/) 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() } | Where-Object { $_ }
+    $invDnsR = Invoke-WslBounded -ArgumentList @('-d', 'Ubuntu', '-e', 'dpkg-query', '-W', '-f=${Status}', 'dnscrypt-proxy') -TimeoutSeconds 60
+    $invDns = if ($null -ne $invDnsR -and $invDnsR.Exit -eq 0) { $invDnsR.Lines -join ' ' } else { '' }
+    KV 'dnscrypt-proxy(apt)' ($(if ($invDns -match 'install ok installed') { '已装' } else { '未装' }))
+    $invLs = Invoke-WslBounded -ArgumentList @('-d', 'Ubuntu', '-e', 'ls', '/etc/systemd/resolved.conf.d/') -TimeoutSeconds 60
+    $invDropins = if ($null -ne $invLs -and $invLs.Exit -eq 0) { @($invLs.Lines) } else { @() }
     if ($invDropins) { $invDropins | ForEach-Object { KV 'resolved drop-in' $_ } } else { KV 'resolved drop-in' '（无）' }
 }
 
@@ -85,9 +95,10 @@ Section 'WT profiles（仅名称与默认项）'
 $wt = Join-Path (Get-WtLocalStateDir) 'settings.json'
 if (Test-Path $wt) {
     try {
-        $j = Get-Content $wt -Raw | ConvertFrom-Json
-        KV 'defaultProfile' $j.defaultProfile
-        $j.profiles.list | ForEach-Object { "- $($_.name)$(if ($_.hidden) { ' (hidden)' })" }
+        # -AsHashtable 字典访问：键可缺省（defaultProfile / profiles.hidden 都不是必有键），严格模式下不抛
+        $j = Get-Content $wt -Raw | ConvertFrom-Json -AsHashtable
+        KV 'defaultProfile' $j['defaultProfile']
+        @($j['profiles']['list']) | Where-Object { $_ } | ForEach-Object { "- $($_['name'])$(if ($_['hidden']) { ' (hidden)' })" }
     } catch { 'settings.json 解析失败' }
 } else { '未找到 WT settings' }
 
