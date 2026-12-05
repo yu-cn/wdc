@@ -10,7 +10,8 @@
 # 一个都匹配不上，抓到的全是 DSC 资源类型与 URL 片段（旧基线 31 条零个真包 ID，账本 10-21「31 包」表述失实）。
 # 现改为只抓包目录真源 steps/packages.ps1，按 `Id = '…'` 结构化字段提取。
 # 移植决策永远由环境主人做；吸收后在 docs/upstream-ledger.md 记一笔。
-# 用法（自 scripts/adhoc/ 起算的仓库相对路径已随迁址调整）：
+# 用法（自 scripts/adhoc/ 起算的仓库相对路径已随迁址调整；基线 2f7c51f 起与本脚本同目录——
+#      2026-11-07 迁址时本行漏改、仍指 docs/，工具自退役日起即失效，2026-12-05 对齐，legacy-debt 工单03）：
 #   pwsh scripts/adhoc/check-upstream.ps1                 # 对比基线出报告
 #   pwsh scripts/adhoc/check-upstream.ps1 -UpdateBaseline # 首次或确认无遗漏后，把当前上游状态固化为新基线
 [CmdletBinding()]
@@ -20,7 +21,7 @@ $ErrorActionPreference = 'Stop'
 
 $upstreamRepo = 'microsoft/WindowsDeveloperConfig'
 $apiHeaders = @{ 'User-Agent' = 'wdc-check-upstream' }
-$baselineFile = Join-Path $PSScriptRoot '..\..\docs\upstream-baseline.json'
+$baselineFile = Join-Path $PSScriptRoot 'upstream-baseline.json'
 
 # --- 1) 上游 HEAD ---
 $head = Invoke-RestMethod -Headers $apiHeaders "https://api.github.com/repos/$upstreamRepo/commits/main"
