@@ -11,17 +11,29 @@
 
 ### Added
 - validate 增「仓内路径引用」断言（legacy-debt 工单06）：脚本与配置里指向仓内文件的字面路径若已不存在，提交即红。机制退役漏清引用此前三起同根——vp 退役留下指向已删文件的 `.gitattributes` 规则、上游检查迁址后基线路径没跟上、让位批删了扩展清单却漏改 verify（致 v1.0.0 的 `wdc verify` 必红，v1.0.1 才补）——此后在提交时拦。口径从严防误报：`.md` 的史档性引用与运行期 `*.log` 不计
+- `wdc exit -WithWsl` 保护摘除 wsl.conf 声明键（legacy-debt 工单08）：`[boot] systemd` / `[user] default` 两键由 WDC 写入，此前却没有任何工具回收——`ldc exit` 不碰 wsl.conf，退出时只打印 root 手工指引。现随 `-WithWsl` 一并摘除：只摘仍等于声明值的键，机器侧改过值的保留并报告，未管理的段与注释不碰；摘空的段连段头摘、摘空的文件删除，`wsl --shutdown` 后生效。**注意**：摘除后 systemd 不再随发行版启动，LDC 装的 Docker Engine 依赖它——打算连发行版内环境一起退的，先在发行版内 `ldc exit`；发行版卸载（`wsl --unregister`）仍永不代跑
 
 ### Changed
 - validate 的 push 触发加 paths 过滤：只圈 validate.ps1 实际读取面（configs / scripts / bootstrap 双入口 / cli-parity 契约 / validate.ps1 / 本工作流），纯文档提交（CHANGELOG、README、ADR、GLOSSARY、AGENTS、.scratch）不再起 runner——代价是这类 push 无 CI 绿勾记录（本地 pre-commit 硬关不因此松；PR 触发不过滤、外部贡献照旧全跑）
 - bashrc 模板（Git Bash / WSL 同源）：交互式敲 `powershell` 改走 pwsh 7——有 `pwsh` 才建别名，无则保持原命令；移除手拼的 MSI pwsh PATH 行（7.7 起 MSI 停发，安装器 / MSIX 别名本就进 PATH）。存量机下次 sync 重渲染生效
 - 移除清单只剩 VSCode 商店版一类（legacy-debt 工单04，[ADR-0007](docs/adr/0007-removal-list-converge-only.md) 修订标注）：bootstrap Stage 5 不再随航清扫退役的 WT fragments 与 vp 残留（三布局目录 + 用户 PATH）——前者本仓机制早于首个 tag 退役、后者两主人机已收口，常驻路径上只剩空转；两类统一归 `wdc clean-legacy`（默认只报告，`-Fix` 才清）。**存量机影响**：≤v0.8.0 升级且曾用 vp 的机器，vp 残留不再随 bootstrap 自动清——按 [docs/upgrade-v1.md](docs/upgrade-v1.md) 既有步骤 `wdc clean-legacy` → 确认后 `-Fix`；`wdc exit` 完整退出仍自动清扫
 - 死代码清除（legacy-debt 工单02）：bootstrap 入口去掉从未接线的 `-ElevatedPass` 透传与两处恒真守卫，`Invoke-Subscript` 去掉无人使用的 `-ArgumentList`，`.gitattributes` 摘掉指向已删文件的 `configs/vp-version` 规则，dotfiles 阶段编号 3→2（原第 3 段是为 WSL 侧留的占位）。无行为变更（仅阶段编号文案）
-- 文档与模板注释对齐既成事实（legacy-debt 工单05）：README 五处（dotfiles 清单去 VS Code settings/keybindings 并补 pwsh profile、starship 不再称三 shell 共用、`.wslconfig` 派生值渲染口径、编辑器偏好不入仓、dotfiles/wsl 已移交 LDC）；ADR-0002 / 0004 / 0008 / 0010 补修订标注（0008 内存公式回写为「夹 4–16GB 且宿主留 4GB」；0010 校正——LDC 的 `ldc exit` 已随 LDC v1.0.0 发布但**不碰 wsl.conf**，`wdc exit -WithWsl` 对两声明键仍只打印指引）；gitconfig / starship.toml / bashrc 模板注释里的「符号链接」改「渲染拷贝」。**存量机影响**：五份模板的注释行有变——拉取后 `wdc verify` 至多 5 项落点断言在重渲染前为 FAIL，下次 `wdc sync` 重渲染即恢复；落点有机器侧改动的照常先轮转备份（想保留自己的改动，先 `wdc triage` 吸收）
+- 文档与模板注释对齐既成事实（legacy-debt 工单05）：README 五处（dotfiles 清单去 VS Code settings/keybindings 并补 pwsh profile、starship 不再称三 shell 共用、`.wslconfig` 派生值渲染口径、编辑器偏好不入仓、dotfiles/wsl 已移交 LDC）；ADR-0002 / 0004 / 0008 / 0010 补修订标注（0008 内存公式回写为「夹 4–16GB 且宿主留 4GB」；0010 校正——LDC 的 `ldc exit` 已随 LDC v1.0.0 发布但**不碰 wsl.conf**；两声明键无人回收的缺口当批由工单08 补上，见 Added）；gitconfig / starship.toml / bashrc 模板注释里的「符号链接」改「渲染拷贝」。**存量机影响**：五份模板的注释行有变——拉取后 `wdc verify` 至多 5 项落点断言在重渲染前为 FAIL，下次 `wdc sync` 重渲染即恢复；落点有机器侧改动的照常先轮转备份（想保留自己的改动，先 `wdc triage` 吸收）
+- 撤除根因已消失的五处守卫（legacy-debt 工单07）：① `wdc verify` 的「.NET Desktop 运行时保留」断言——声明面早已无任何 dotnet 包，未装该运行时的机器此前无条件 FAIL；② `git-upgrade-task` 的 etc\gitconfig 校验/还原步——成因是符号链接形态的 `~/.gitconfig`，渲染拷贝后不存在；③ `wdc status` 在提权会话下的跳过分支——探测早已有界，与 `wdc verify` 口径对齐；④ WSL 侧 clone LDC 前的死链预清——WSL 的 git 对死链 `~/.gitconfig` 不报错，预清没有保护对象；⑤ bashrc 模板里指向 Linux 路径的 mise shims PATH 行——Windows 上不存在该目录，`mise activate` 本就自行前置
+- 开终端不再显示 dotfiles 漂移横幅（legacy-debt 工单07，[ADR-0009](docs/adr/0009-oneshot-manual-update-reconverge.md) 修订标注）：横幅是符号链接时代抓模板写穿的岗哨，渲染拷贝后写穿已不可能，它改报的「落点漂移」又是 ADR-0009 下的合法状态。撤出启动路径后 shell 启动略快（LETH 实测：交互式 Git Bash 开壳 3.0s→2.2s）；漂移可见性归按需工具——`wdc status` / `wdc plan` / `wdc triage`。**存量机影响**（上条一并回答）：bashrc 与 pwsh profile 模板有变，与工单05 同一批文件——下次 `wdc sync` 重渲染前 `wdc verify` 的落点断言仍会 FAIL（至多 5 项），重渲染后恢复、此后开终端不再出黄字提示；其余四处守卫只删代码，无需任何动作
+- `pwsh validate.ps1` 不再自动安装 PSScriptAnalyzer（legacy-debt 工单10）：此前模块缺失时首跑会装到用户范围——「无副作用校验」顺手改了机器状态，还要联网。现在缺失即降级为语法解析检查并打一行 `[SKIP]`（附补装命令）；CI 改为由工作流自备模块（缺失才装），关卡强度不降
+- `wdc verify` 三域漂移判定只看 winget 退出码（legacy-debt 工单10）：此前另按中文文案「未处于」计数——winget 输出随系统语言变，非中文系统上该计数恒为 0，结论本就只由退出码决定。现在漂移或评估失败时多打一行退出码判读（1=有漂移、15=配置单元评估失败，其余附十六进制错误码），FAIL 提示指向该行
+- 同源文档对齐（legacy-debt 工单08 / 工单10；主作者位在 LDC，先改 [ldc 27aa90e](https://github.com/yu-cn/ldc/commit/27aa90e1c00c76dc058a82733c7248c8ba76a9cd) 再同步本仓拷贝）：dev-standard §1 的本仓 scope 词表对齐实际用法（除名已退役的 `upstream` / `fonts`，补登记在用的 `get` / `verify` / `exit` / `clean-legacy` / `changelog` / `scratch`），并跟上 LDC 侧此前的一处订正（§2 跨仓引用示例的哈希）；cli-parity `exit` 行的 `-WithWsl` 描述改为「`.wslconfig` 自动还原、wsl.conf 声明键保护摘除、发行版内只指路」
+
+### Removed
+- 上游检查工具 `scripts/adhoc/check-upstream.ps1` 与基线 `upstream-baseline.json`（legacy-debt 工单10，[ADR-0001](docs/adr/0001-own-tree-not-fork-upstream.md) 修订标注）：「上游检查」机制 2026-11-07 已退役，脚本降格为「历史工具」后四周零使用，且迁址后即失效（工单03 才修好）。需要时自 git 历史取回（`8217b61`）；吸收账本 [docs/upstream-ledger.md](docs/upstream-ledger.md) 作为血统档案保留。**存量机影响**：无——脚本从未进入安装或同步路径，只在人工跑批时被调用
 
 ### Fixed
 - `wdc triage` 不遵循「CLI 装否」选择（legacy-debt 工单01）：选了「不装 wdc 命令」的机器上，「还原」把含 wdc 段的完整模板整份拷回落点——shell 配置重新出现 WDC 痕迹，与 bootstrap 渲染口径不一致；「吸收」则把剥段后的落点内容回写模板，wdc 段从模板永久丢失。现与 bootstrap 同一渲染来源：不装则还原仍剥段、吸收对带 wdc 段的模板直接拒绝并指引；装了的机器行为不变
-- `scripts/adhoc/check-upstream.ps1` 自迁址起跑不通（legacy-debt 工单03）：上游检查 2026-11-07 移入 `scripts/adhoc/` 后，基线仍按旧相对路径找 `docs/upstream-baseline.json`。现指向同目录的 `upstream-baseline.json`（ADR-0001 保留的历史工具，对现有 22 包基线实跑可用）
+- `scripts/adhoc/check-upstream.ps1` 自迁址起跑不通（legacy-debt 工单03）：上游检查 2026-11-07 移入 `scripts/adhoc/` 后，基线仍按旧相对路径找 `docs/upstream-baseline.json`。现指向同目录的 `upstream-baseline.json`（对现有 22 包基线实跑可用）；同批工单10 裁定连工具一并删除——见 Removed，本条留作该工具的收尾记录
+- bootstrap 在 MSI 形态 PowerShell 7 的机器上把人引向升不了的入口（legacy-debt 工单07，坑19）：7.7 起官方只发 MSIX，MSI 机上 `winget upgrade` 跨形态升级被拒却退出码 0——探测据此假绿，提示「有新版，走 5.1 入口升级」，而那条路同样被拒、静默留在旧版本。现按安装形态判读：MSI 机如实给出手动两步（卸载后自 winget 源重装，见 [docs/upgrade-v1.md](docs/upgrade-v1.md)；7.6 LTS 可继续用），MSIX 机照常
+- 身份带过路径写死 C 盘（legacy-debt 工单10）：Windows 用户目录不在 `C:\Users\<用户名>` 时，WSL 侧拿到的 `.gitidentity` 路径不存在，身份带过静默跳过。改为运行时解析（存量机解析结果不变）
+- `wdc inventory` 的 WSL 小节可能挂死（legacy-debt 工单09）：五处 wsl.exe 调用是仓内仅剩的裸管道捕获——坑①的挂死条件（提权会话 + 管道捕获）原样成立且无超时，而 README「新开发机接入」会让人跑它。现全部走有界调用（60 秒上限），读不到 `/etc/wsl.conf` 时明示一行；报告内容与此前一致
 - bootstrap「CLI 改选」提示失实（legacy-debt 工单01）：选了「不装」后提示「重跑 bootstrap 可改选」，但选择已记录、重跑不会再问。提示改为真实路径——删除 `%LOCALAPPDATA%\wdc\cli.json` 后重跑，或 `wdc exit` 后重装
 
 ## [1.0.1] - 2026-11-22
