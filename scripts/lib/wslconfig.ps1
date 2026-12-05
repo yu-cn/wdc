@@ -3,6 +3,9 @@
 # 含机器派生值（processors/memory），不入 dotfiles-map 静态纯拷贝模型——走安装期公式渲染
 # （ADR-0004 模式，~/.wdc 指针同款先例）。发行版侧半边 /etc/wsl.conf 由 setup-ubuntu.sh root
 # 阶段保护合并（同 ADR-0008）。依赖 common.ps1 的 Write-Step（调用方均已 dot-source）。
+# 渲染账本与 dotfiles 同一本（dotfiles-map.ps1 的 Get/Set-RenderedState）：Install-WslConfig 据此区分
+# 「纯模板更新」与「机器侧改动」，备份语义与 install-dotfiles.ps1 对齐——此处自行 dot-source，不要求调用方先引。
+. (Join-Path $PSScriptRoot 'dotfiles-map.ps1')
 
 function Get-WslConfigPaths {
     # 模板与落点：模板相对仓库根 dotfiles\windows\wslconfig；落点 %USERPROFILE%\.wslconfig（wslservice 读取位）
@@ -46,8 +49,13 @@ function Get-WslConfigRendered {
 }
 
 function Install-WslConfig {
-    # 渲染落位（幂等）：内容一致 OK 跳过；不一致备份 .bak 一次后重写；CHANGED 附 wsl --shutdown 生效提示
-    # （VM 形态改动自下次 VM 启动生效——正被占用的运行中发行版不受影响，shutdown 由主人择机）
+    # 渲染落位（幂等）：内容一致 OK 跳过；不一致——落点在位则按 dotfiles 同款备份语义（exit -WithWsl 的
+    # 「还原 .bak 原文件」靠它成立）：.bak 本体 = 首次渲染前原文件，一经落位永不被重渲染覆盖；此后每次重渲染前
+    # 的落点另存编号备份 .bak.1/.bak.2（轮转上限 2，超出删最老并报告）。落点仍等于上次渲染（渲染账本判定）的
+    # 纯模板更新直接覆盖、不产备份；账本无记录（存量机 / 账本丢失）按机器侧改动从严备份。
+    # （2026-12-05 修复：此前每次重渲染无条件覆盖 .bak——原文件备份被 WDC 自己的旧渲染物顶掉，仅一行注释的
+    # 模板更新也会触发。）CHANGED 附 wsl --shutdown 生效提示（VM 形态改动自下次 VM 启动生效——正被占用的运行中
+    # 发行版不受影响，shutdown 由主人择机）
     param([Parameter(Mandatory)][string]$RepoRoot)
     $p = Get-WslConfigPaths -RepoRoot $RepoRoot
     if (-not (Test-Path -LiteralPath $p.Template)) { Write-Step '.wslconfig' 'SKIP' "模板缺失：$($p.Template)"; return }
@@ -55,12 +63,30 @@ function Install-WslConfig {
     $current = if (Test-Path -LiteralPath $p.Target) { Get-Content -LiteralPath $p.Target -Raw } else { $null }
     if ($null -ne $current -and $current -eq $rendered) {
         Write-Step '.wslconfig' 'OK' '已与声明渲染一致（幂等跳过）'
+        # 账本自愈：SKIP 路径内容=渲染结果，指纹必对（账本丢失 / 存量机场景在此重建）
+        Set-RenderedState -Target $p.Target -Hash (Get-FileHash -LiteralPath $p.Target).Hash
         return
     }
-    if ($null -ne $current) {
-        Copy-Item -LiteralPath $p.Target -Destination "$($p.Target).bak"
-        Write-Step '.wslconfig' 'INFO' "旧内容已备份 $($p.Target).bak（手调值如需保留：改模板或公式吸收，ADR-0008）"
+    if ($null -ne $current -and (Get-FileHash -LiteralPath $p.Target).Hash -ne (Get-RenderedState -Target $p.Target)) {
+        $bak = "$($p.Target).bak"
+        if (Test-Path -LiteralPath $bak) {
+            $i = 1
+            while (Test-Path -LiteralPath "$bak.$i") { $i++ }
+            $bak = "$bak.$i"
+        }
+        Copy-Item -LiteralPath $p.Target -Destination $bak
+        Write-Step '.wslconfig' 'INFO' "重渲染前的落点已备份 $(Split-Path $bak -Leaf)（手调值如需保留：改模板或公式吸收，ADR-0008）"
+        # 备份轮转上限（与 install-dotfiles.ps1 同款）：编号系列至多 2 份，超出删 mtime 最老并报告；.bak 本体永不清
+        $numbered = @(Get-ChildItem -Path "$($p.Target).bak.*" -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)
+        if ($numbered.Count -gt 2) {
+            $numbered | Select-Object -First ($numbered.Count - 2) | ForEach-Object {
+                Remove-Item -LiteralPath $_.FullName
+                Write-Step '.wslconfig' 'INFO' "备份轮转上限——已清最老编号备份 $($_.Name)"
+            }
+        }
     }
+    # 未备份即重渲染 = 落点仍等于上次渲染的纯模板更新：无机器侧内容可失
     Set-Content -LiteralPath $p.Target -Value $rendered -NoNewline -Encoding utf8
+    Set-RenderedState -Target $p.Target -Hash (Get-FileHash -LiteralPath $p.Target).Hash
     Write-Step '.wslconfig' 'CHANGED' '已渲染落位——VM 形态改动需 wsl --shutdown 后下次进入生效'
 }

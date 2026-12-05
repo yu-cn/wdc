@@ -194,6 +194,21 @@ if ($pathRef.Findings.Count -eq 0) {
     $failCount++
 }
 
+# --- 2.7 .wslconfig 备份语义单测（wsl-tuning 工单04）---
+# Install-WslConfig 曾在每次重渲染时无条件覆盖 .bak（首次渲染前的原文件备份被 WDC 自己的旧渲染物顶掉）；
+# fresh-machine 冒烟只走「首渲染 + 幂等跳过」，覆盖不到「已有落点再重渲染」。单测在 %TEMP% 沙箱里起子 pwsh 跑，
+# 不碰真实落点；退出码 2 = 沙箱护栏未过，同样计红（宁可红也不让它在真实 HOME 下动手）
+$wslcfgTest = Join-Path $PSScriptRoot 'scripts\lib\test-wslconfig-backup.ps1'
+$wslcfgOut = @(& pwsh -NoProfile -File $wslcfgTest *>&1 | ForEach-Object { "$_" })
+$wslcfgCode = $LASTEXITCODE
+$wslcfgSummary = $wslcfgOut | Where-Object { $_ -match '单测：' } | Select-Object -First 1
+if ($wslcfgCode -eq 0) {
+    Write-Step '.wslconfig 备份语义单测' 'OK' "$wslcfgSummary"
+} else {
+    Write-Step '.wslconfig 备份语义单测' 'FAIL' (($wslcfgOut | Select-Object -Last 8) -join ' | ')
+    $failCount++
+}
+
 # --- 3. bash 脚本静态检查（WSL shellcheck，工单34）---
 # bash -n 只保语法，shellcheck 才抓语义坑（工单32 实录：rev-list 输出 TAB 分隔被按空格切分，bash -n 全绿放行）。
 # 关卡设在 WSL 侧（shellcheck 由 LDC cli-tools.pkg 装进发行版）：无 WSL/Ubuntu（CI runner）或

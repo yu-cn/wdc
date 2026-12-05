@@ -35,6 +35,7 @@
 - 身份带过路径写死 C 盘（legacy-debt 工单10）：Windows 用户目录不在 `C:\Users\<用户名>` 时，WSL 侧拿到的 `.gitidentity` 路径不存在，身份带过静默跳过。改为运行时解析（存量机解析结果不变）
 - `wdc inventory` 的 WSL 小节可能挂死（legacy-debt 工单09）：五处 wsl.exe 调用是仓内仅剩的裸管道捕获——坑①的挂死条件（提权会话 + 管道捕获）原样成立且无超时，而 README「新开发机接入」会让人跑它。现全部走有界调用（60 秒上限），读不到 `/etc/wsl.conf` 时明示一行；报告内容与此前一致
 - bootstrap「CLI 改选」提示失实（legacy-debt 工单01）：选了「不装」后提示「重跑 bootstrap 可改选」，但选择已记录、重跑不会再问。提示改为真实路径——删除 `%LOCALAPPDATA%\wdc\cli.json` 后重跑，或 `wdc exit` 后重装
+- `.wslconfig` 重渲染会覆盖原文件备份（wsl-tuning 工单04，[ADR-0008](docs/adr/0008-wsl-platform-config-declared.md) 修订标注）：每次重渲染都无条件覆盖 `.bak`——哪怕模板只改了一行注释，首次渲染前备份的原文件也会被 WDC 自己的旧渲染物顶掉，`wdc exit -WithWsl` 的「还原 .bak 原文件」从此还原不出真原件。现与 dotfiles 同款：`.bak` 本体一经落位不再覆盖；重渲染前落点被机器侧改过才另存编号备份（`.bak.1` / `.bak.2`，轮转上限 2），纯模板更新不产备份。**存量机影响**：自 v0.14.0 起经历过 `.wslconfig` 重渲染的机器，其 `.wslconfig.bak` 可能已是 WDC 的旧渲染物而非原文件；声明按通用核心与公式渲染，与原手调值通常无差异，介意的话请核对当前取值是否符合预期。下次 `wdc sync` 若触发重渲染，会多出一份编号备份（一次性）
 
 ## [1.0.1] - 2026-11-22
 
