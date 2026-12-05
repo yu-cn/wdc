@@ -5,11 +5,11 @@ Type: task
 
 ## 问题
 
-2026-12-05（LETH 会话，收敛 legacy-debt 批的 dotfiles 侧）重渲染 `.wslconfig` 时发现：模板只改了一行注释（工单01 引出的公式注释订正），`Install-WslConfig` 却把既有的 `~/.wslconfig.bak` 覆盖成了 WDC 自己上一次的渲染物——2026-11-13 手调件的原件备份就此丢失。
+2026-12-05（LETH 会话，收敛 legacy-debt 批的 dotfiles 侧）重渲染 `.wslconfig` 时发现：模板只改了一行注释（工单01 引出的公式注释订正），`Install-WslConfig` 却把既有的 `~/.wslconfig.bak` 覆盖成了 WDC 自己上一次的渲染物——此前留存的原件备份就此丢失（内容未留档）。
 
 根因：ADR-0008 写的是「变更备份 `.bak` 一次」，实现是无条件 `Copy-Item → .bak`（函数注释「备份 .bak 一次后重写」与代码不符）。fresh-machine 冒烟只走「首渲染 + 幂等跳过」，「已有落点再重渲染」这条路没有任何关卡覆盖——缺陷自 2026-11-14（wsl-tuning 工单01）起存在。
 
-影响：① `wdc exit -WithWsl` 承诺的「`.wslconfig` 还原（.bak 原文件/无则删）」在重渲染过的机器上还原的是 WDC 旧渲染物；② 用户手调值若与公式结果不同，原件无处可寻。LETH 上实际损失有限——声明按手调值逐值渲染（工单01：16 核/16GB、mirrored、dnsTunneling、autoMemoryReclaim、sparseVhd、virtiofs），但字节级原件不可追。
+影响：① `wdc exit -WithWsl` 承诺的「`.wslconfig` 还原（.bak 原文件/无则删）」在重渲染过的机器上还原的是 WDC 旧渲染物；② 用户手调值若与公式结果不同，原件无处可寻。LETH 上的影响属推断：被顶掉的原件内容未留档（发现时已覆盖），声明按主人 2026-11-13 手调值逐值渲染（工单01：16 核/16GB、mirrored、dnsTunneling、autoMemoryReclaim、sparseVhd、virtiofs），据此判断实际差异不大；字节级原件不可追。
 
 ## 内容
 
