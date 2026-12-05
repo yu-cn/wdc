@@ -1,4 +1,4 @@
-# ~/.bashrc — Git Bash 交互式配置（WDC 仓库管理；此模板同时是 WSL 侧 bashrc 的蓝本）
+# ~/.bashrc — Git Bash 交互式配置（WDC 仓库管理；WSL 侧 bashrc 归姊妹仓库 LDC）
 
 # --- PATH ---
 # uv 安装的 python/python3/uvx 等可执行文件

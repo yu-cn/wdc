@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] WSL 组件与 Ubuntu 安装可由 bootstrap 编排完成（含重启后续跑）
 - [ ] Ubuntu 默认 shell 为 bash

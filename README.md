@@ -64,16 +64,16 @@ Node 归 **mise**（默认 `node@lts` 随收敛更新）、Python 归 **uv**—�
 平台配置归 WDC（[ADR-0008](docs/adr/0008-wsl-platform-config-declared.md)）：`.wslconfig`（VM 形态——mirrored 网络 / dnsTunneling / 内存回收 / 稀疏 vhdx / virtiofs，核数与内存配额按机器事实公式渲染）+ `/etc/wsl.conf`（保护合并 `[boot]` systemd / `[user]` default，未管理段保护不碰）；发行版内环境委托姊妹仓库 [LDC](https://github.com/yu-cn/ldc)——apt 包 / gh / Docker Engine / uv / mise / Starship / Linux dotfiles / 默认 shell（单一实现，LDC-0007/0021）
 
 **dotfiles**（[dotfiles/](dotfiles/)，渲染拷贝安装（[LDC ADR-0015](https://github.com/yu-cn/ldc/blob/main/docs/adr/0015-copy-render-not-symlink.md)），旧文件备份 `*.bak`）
-gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash / WSL bash 三 shell 统一提示符）· Windows Terminal · VS Code settings / keybindings · bashrc（Windows 侧；Linux bashrc 归姊妹仓库 LDC，工单32 起委托接管）· .wslconfig（模板在 dotfiles，机器派生值公式渲染归 lib/wslconfig.ps1，ADR-0008）
+gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash 统一提示符；WSL bash 侧由姊妹仓库 LDC 的同名模板管）· pwsh profile（`wdc` 命令补全与 dotfiles 漂移提示）· Windows Terminal settings.json · bashrc（Git Bash；Linux bashrc 归 LDC）· .wslconfig（模板在 dotfiles，机器派生值公式渲染归 lib/wslconfig.ps1，ADR-0008）
 
 </details>
 
 ## 使用与改造
 
-- **直接用**：照上文「快速开始」clone 本仓库跑 bootstrap。仓库不含作者的身份与机器派生值——`~/.gitidentity` 填你自己的 git name/email，WSL 终端配置按你本机发行版渲染（[ADR-0004](docs/adr/0004-machine-adaptive-rendering.md)）——之后想跟进上游演进时显式跑 `wdc sync`（手动更新，ADR-0009）。
+- **直接用**：照上文「快速开始」clone 本仓库跑 bootstrap。仓库不含作者的身份与机器派生值——`~/.gitidentity` 填你自己的 git name/email，`.wslconfig` 的核数与内存配额按你本机硬件自动渲染（[ADR-0008](docs/adr/0008-wsl-platform-config-declared.md)）——之后想跟进上游演进时显式跑 `wdc sync`（手动更新，ADR-0009）。
 - **fork 改造（推荐）**：fork 成你自己的仓库再 bootstrap（引导命令前设 `$env:WDC_REPO` 指向你的仓库即可，get.ps1 写死的是上游地址），偏好由你定。改造清单：
    1. `configs/*.winget`——软件清单，删你不用的（VSCode 扩展/设置归其原生设置同步，不入仓）
-   2. `dotfiles/`——shell / git / 终端 / 编辑器偏好
+   2. `dotfiles/`——shell / git / 终端偏好（编辑器偏好不入仓，见上条）
    3. `LICENSE`——版权人换成你自己
    4. `.scratch/`——作者的内部工单流，可删可留（留作方法参考）
    5. `scripts/remove-leftovers.ps1`——移除清单（[ADR-0007](docs/adr/0007-removal-list-converge-only.md)：迁移冲突，不卸语言栈），按你自己的迁移需求增删
@@ -113,12 +113,12 @@ gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash / WSL b
 ```
 configs/    声明式层：按域拆分的 winget configuration（base-windows / cli-tools / editors）
 scripts/    编排层：bootstrap 入口、语言默认环境（mise）、移除清单、WSL 委托包装
-dotfiles/   dotfiles 层：windows / shared（wsl 已冻结，Linux 模板归姊妹仓库 LDC），渲染拷贝安装（旧文件备份 *.bak；.wslconfig 例外走机器派生值公式渲染，ADR-0008）
+dotfiles/   dotfiles 层：windows / shared（Linux 模板归姊妹仓库 LDC），渲染拷贝安装（旧文件备份 *.bak；.wslconfig 例外走机器派生值公式渲染，ADR-0008）
 ```
 
 - git 身份不入仓库：模板 include 每机本地的 `~/.gitidentity`
 - Node 全权归 **mise**（winget 声明、默认 `node@lts`），Python 全权归 **uv**，两侧同工具同习惯
-- 提示符三 shell（pwsh / Git Bash / WSL bash）统一 **Starship**，一份 `starship.toml`
+- 提示符 pwsh / Git Bash 统一 **Starship**，一份 `starship.toml`（WSL bash 侧归 LDC，各自一份同名模板）
 - 移除清单只做一类事（[ADR-0007](docs/adr/0007-removal-list-converge-only.md)）：迁移冲突（VSCode 商店版→winget 版），**清单外不碰**——JetBrains 套件、Typora、GitHub Desktop 等机器自留地安全，语言栈与已装软件一律不卸；历史机制残留的清扫归 `wdc clean-legacy`（默认只报告）
 
 ## Docker（WSL 侧默认装）

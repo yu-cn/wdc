@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # setup-ubuntu.sh — WSL 侧薄委托（工单32；LDC-0007 统筹：发行版内一切收敛走 LDC 单一实现）
 # 工单41 边界最小核心化后只剩编排者最小面：apt 引导依赖（鸡生蛋：LDC 未 clone 时只有编排者
-# 能装 git）+ LDC 定位 + 身份带过。包/语言栈/dotfiles/机器形态（默认 shell/wsl.conf/docker 组）
-# /验收全部归 LDC 单一实现（clone 到 ~/dev/ldc，仓库步与 ldc sync 同语义）。
+# 能装 git）+ LDC 定位 + 身份带过。包/语言栈/dotfiles/机器形态（默认 shell / docker 组；wsl.conf
+# 归本 wrapper，ADR-0008）/验收全部归 LDC 单一实现（clone 到 ~/dev/ldc，仓库步与 ldc sync 同语义）。
 # 由 install-wsl-env.ps1 调用，两种角色各跑一次：
 #   root: apt 引导依赖 → LDC 定位（以默认用户身份）→ 委托 install-packages.sh（LDC_USER 传默认用户，ADR-0007）
 #   user: 身份带过 → LDC 定位 → 委托 bootstrap.sh（root 阶段已核销自动跳过）
@@ -35,10 +35,10 @@ ensure_ldc() {
         log "clone LDC → $dir"
         # 死链预清（WDC 坑15 / LDC 同构实录）：仓库缺席期 ~/.gitconfig 若为死链，git 一切命令
         # fatal、clone 本身也跑不了——只清「链接在位且目标已消失」的死链，真文件不动；
-        # clone 后 user 阶段委托 LDC bootstrap 重链（install-dotfiles.sh 的 ln -sfn 覆盖死链）
+        # clone 后 user 阶段委托 LDC bootstrap 渲染拷贝覆盖（install-dotfiles.sh，LDC ADR-0015）
         if [ -L "$HOME/.gitconfig" ] && [ ! -e "$HOME/.gitconfig" ]; then
             rm -f "$HOME/.gitconfig"
-            log "已清死链 ~/.gitconfig（目标已消失；clone 后 bootstrap 重链）"
+            log "已清死链 ~/.gitconfig（目标已消失；clone 后 bootstrap 渲染拷贝覆盖）"
         fi
         mkdir -p "$(dirname "$dir")"
         git clone "$LDC_URL" "$dir"

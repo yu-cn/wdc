@@ -7,7 +7,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] cli-tools.winget：新增 Microsoft.CascadiaCode（含 NF 字族）
 - [x] terminal-settings.json：PowerShell profile GUID 与 defaultProfile 改为规范 {574e775e-…}

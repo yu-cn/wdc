@@ -16,7 +16,7 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $repo = Split-Path $PSScriptRoot -Parent
 
 # 声明面：configs/*.winget 中 Microsoft.WinGet/Package 单元的 id（附所属域）
-# registry/字体/扩展等非包单元不进对账面（扩展另有 verify 断言，工单34 族同思路）
+# registry/字体等非包单元不进对账面
 $declared = @{}
 foreach ($f in (Get-ChildItem (Join-Path $repo 'configs') -Filter '*.winget')) {
     $domain = $f.BaseName

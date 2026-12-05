@@ -1,4 +1,4 @@
-# ~/.gitconfig 模板（WDC 仓库管理，符号链接到 ~\.gitconfig）
+# ~/.gitconfig 模板（WDC 仓库管理，bootstrap 渲染拷贝到 ~\.gitconfig）
 # 身份不入仓库：[user] 由每机本地的 ~/.gitidentity 提供（GLOSSARY: 身份文件）
 [include]
     path = ~/.gitidentity

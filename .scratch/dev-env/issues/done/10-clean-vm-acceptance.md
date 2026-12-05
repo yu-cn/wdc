@@ -4,7 +4,7 @@
 
 **Blocked by:** 03, 04, 05, 06, 07, 09
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] 全新机器从零 bootstrap 一次通过（真机路线：第二台开发机 ASUS，协作者接入；手动步骤=UAC×2 + 身份自动迁移，无需 SmartScreen 放行与重启）
 - [x] 断言清单通过：verify-machine.ps1 全绿（dotfiles 链接/注册表/移除清单核销/语言栈/WSL 侧，2026-10-19 23:36）

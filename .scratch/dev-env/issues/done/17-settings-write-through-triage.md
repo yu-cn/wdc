@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** needs-triage
+**Status:** done
 
 - [x] 定夺（环境主人）：加一个 `scripts/triage-dotfiles-drift.ps1`——展示 dotfiles/ 与 HEAD 的 diff，逐块二选一（吸收进模板并 commit / 还原为机器噪声），还是维持人工流程（文档已写清）（2026-10-20 定夺：加脚本，做最小版）
 

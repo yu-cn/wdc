@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 事实固化：本机 Windows vp v1.3.0 在 `%USERPROFILE%\.vite-plus\bin`（官方默认布局）；WSL vp v1.3.0 在 `~/.vite-plus`，node shim 可用
 - [x] 修复①②：Windows 侧与 WSL 侧探测均改为双布局候选（默认布局在前）

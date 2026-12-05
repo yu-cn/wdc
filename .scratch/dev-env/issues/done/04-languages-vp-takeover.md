@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] vp 以 `irm https://vite.plus/ps1 | iex` 方式安装且钉 VP_VERSION
 - [ ] node/npm/pnpm 在新终端中经 vp 解析（vp env current 正常）

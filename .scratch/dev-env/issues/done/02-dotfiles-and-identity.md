@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] 四份 dotfiles 入库并由 bootstrap 以 symlink 安装
 - [ ] 目标位置已存在旧文件时生成 *.bak 备份，内容不丢失

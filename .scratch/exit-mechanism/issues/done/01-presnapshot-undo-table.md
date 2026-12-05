@@ -1,6 +1,6 @@
 # 01 pre-install 快照 + 逐项 undo 表（层0）
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 内容

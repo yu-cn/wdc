@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] setup-ubuntu.sh：移除 GO_VERSION 钉子与安装块，新增 `rm -rf /usr/local/go`（幂等，`|| true` 防 set -e）
 - [x] dotfiles/wsl/bashrc：去 `/usr/local/go/bin` 与 `~/go/bin` 两段 PATH

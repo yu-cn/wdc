@@ -16,3 +16,5 @@ ADR-0009 把 WDC 定位为「一次性配置 + 显式更新/回归」后，退�
 ## 取舍
 
 拒绝的替代：**reg delete 整键 + reg import 整键还原**（连坐共享键上的非 WDC 值——其他软件同期写入一并回滚，比不还原更糟）；**退出时再做注册表差分快照**（工单01 已在首次 apply 前落快照，退出时现场差分只能拿到 WDC 自己的值）；**连运行时数据一起退**（工单03 定夺 B，误伤 venv/cache，主人否决）；**T3 WSL 档本期做**（LDC 侧卸载器未备，Phase 3 联动另议）；**独立 verify-exit 子命令**（退出自带断言足够，不扩命令面）。
+
+**修订标注（2026-12-05，legacy-debt 工单05，对齐既成事实、零新决策）**：T3a 的「摘键归未来的 `ldc exit`」校正——LDC 侧 `ldc exit` 已随 LDC v1.0.0 发布（LDC ADR-0024，执行体 `scripts/exit-ldc.sh`），退出面是 LDC 自己的声明面与安装面，**不含 wsl.conf**（平台配置归 WDC，ADR-0008）。即 WDC 写入的 `[boot]` systemd 与 `[user]` default 两键至今没有机器代摘的路径，仍只有 `exit-wdc.ps1` 打印的 root 手工指引；是否由 WDC 代摘见 legacy-debt 工单08（待主人裁定）。`exit-wdc.ps1` 与 docs/wsl-and-ldc.md 的「落地后自动」将来时同批改真。

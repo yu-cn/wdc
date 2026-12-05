@@ -11,7 +11,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] lib/common.ps1：Wait-WdcProcess + Invoke-WslBounded + 四函数改造
 - [x] install-wsl.ps1：两分支重写（BestEffort + 效果确认）

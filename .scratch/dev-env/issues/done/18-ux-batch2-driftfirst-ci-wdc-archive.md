@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] ① Stage 2 test-first —— **已实现、实测、回退**：`configure test` 三域 153.8s ≈ 直接 apply 耗时（瓶颈是 winget 每次调用固定开销，非 apply 单元执行），漂移>0 时反而多付一次。保留每阶段计时（本结论正由它测出）。代码中留注释防止重蹈。
 - [x] ② `.github/workflows/validate.yml`（windows-latest，只读校验）

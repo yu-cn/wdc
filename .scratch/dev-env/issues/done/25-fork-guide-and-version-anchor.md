@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] docs/forking.md：一次性设置 / 日常跟随 / 分层冲突预期 / 版本锚点说明
 - [x] README「使用与改造」链接 forking.md

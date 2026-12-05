@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] GitHub 私有远端建立并推送成功
 - [ ] README 快速开始可让第三方（或未来的自己）照做完成 bootstrap

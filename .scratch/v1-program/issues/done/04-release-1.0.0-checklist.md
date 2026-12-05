@@ -1,6 +1,6 @@
 # 04 v1.0.0 发布 checklist（门槛制——不达标不发；发布动作待主人 explicit 指令）
 
-Status: ready-for-human
+Status: done
 Type: task
 
 ## 门槛（P4）

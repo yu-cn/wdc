@@ -1,6 +1,6 @@
 # 07 wdc CLI 注入改为用户选择（首跑提示一次）
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 定夺
@@ -22,3 +22,7 @@ Type: task
 - [ ] LETH/存量机预置 cli.json=true（作者日常，免打扰）
 - [ ] validate 全绿；LETH 渲染回归（选择 true 时落点与现状零差异）
 - [ ] README 一次性使用节与 CHANGELOG 记账
+
+## Comments
+
+- 2026-12-05（legacy-debt 工单05 归档补账）：本票归档时票面未收口（Status 仍 ready-for-agent、验收框全空、无实录）——属「已实现为未实现」。实现已随 v1.0.0 发布（b35cced；CHANGELOG 1.0.0「Added」已记账）：入口提示 / `%LOCALAPPDATA%\wdc\cli.json` / `-NoCli`·`-Cli` / 模板 `wdc-cli:begin/end` 标记对与剥段函数（`scripts/lib/dotfiles-map.ps1`）均在仓。验收框不逐项回勾，以本条实录为准。

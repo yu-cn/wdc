@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] setup-ubuntu.sh：Docker 官方源安装 + docker 组 + systemd 确保（均幂等）
 - [x] install-wsl-env.ps1 探测 / verify-machine.ps1 断言加 docker

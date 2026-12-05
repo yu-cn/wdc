@@ -9,7 +9,7 @@
 
 **Blocked by:** None（copy-render 已落地；按并行规则待当前会话收口后认领）
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] CHANGELOG.md（回填全部 release + 链接表）+ dev-standard §5 拷贝对齐（diff --strip-trailing-cr 全等；[0.6.0] 节随 0.6.0 发布同步收口）
 - [x] 渲染账本 + Test-DotfileInSync 方向扩展 + install-dotfiles 免 .bak + triage 方向标注

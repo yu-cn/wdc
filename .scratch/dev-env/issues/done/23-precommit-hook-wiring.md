@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] bootstrap-main.ps1 Stage 6：安装 dotfiles 后 `git -C <repo> config core.hooksPath .githooks`（幂等）
 - [x] verify-machine.ps1 1/6 加断言「pre-commit 钩子已接线」（FAIL 提示含自修命令）

@@ -1,6 +1,6 @@
 # 01 定位改口径：ADR-0009 + README/GLOSSARY/wdc 帮助/CHANGELOG
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 内容

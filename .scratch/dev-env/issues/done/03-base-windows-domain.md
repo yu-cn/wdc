@@ -4,7 +4,7 @@
 
 **Blocked by:** 01
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] base-windows 配置声明全部保留项的注册表值
 - [ ] 勿扰恢复通知（与上游设置值互逆）

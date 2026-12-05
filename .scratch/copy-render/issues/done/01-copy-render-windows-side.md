@@ -13,7 +13,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] dotfiles-map.ps1 状态函数（六方共读单一来源）
 - [x] install-dotfiles.ps1 渲染化（含幂等教训落地）

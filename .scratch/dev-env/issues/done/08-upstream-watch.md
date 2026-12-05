@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] 检查脚本输出结构化差异报告（上游新增 vs 我方等价声明）
 - [ ] 报告只陈述事实，不自动改任何配置

@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `bootstrap-main.ps1`：原 bootstrap.ps1 全量搬移至仓库根（同目录故路径零改写），仅头部注释更新
 - [x] `bootstrap.ps1` 引导层：5.1 可解析（无三元/??/&&；UTF-8 BOM 防中文乱码）；探测顺序 PATH → ProgramFiles → LOCALAPPDATA；`-ValidateOnly` 无副作用护栏（缺 pwsh 时拒绝自动安装、只给指引）；PATH 注入使 main 及其提权/校验子进程可解析 pwsh；winget 缺失/安装失败/装后仍找不到三个失败出口均有指引

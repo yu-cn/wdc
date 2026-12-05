@@ -8,7 +8,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 环境主人定夺（2026-10-21）：**方案 a**——PS7 生命周期归入口引导层
 - [x] cli-tools.winget 移除 Microsoft.PowerShell 单元（同「语言版本走编排层」先例）

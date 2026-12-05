@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] 应急处置（第二台机）：credential 块迁入 WSL `~/.gitidentity`（模板 include 的机器本地文件，ADR-0003 身份数据模式），仓库模板还原 pristine，WSL 侧认证/身份实测不受影响
 - [x] 防护：新增 `.gitattributes`（`dotfiles/** text eol=lf`），dotfiles 永久钉 LF

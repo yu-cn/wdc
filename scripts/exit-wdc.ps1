@@ -257,7 +257,8 @@ if (-not $KeepTools) {
 
 # WSL 平台层还原（-WithWsl，T3a）：.wslconfig 自动（与 dotfiles 同款 .bak 语义——首次渲染前原文件
 # 还原、无 .bak 即 WDC 创建则删）；wsl.conf 声明键与 LDC 侧只打印指引（发行版内 root 编辑的失败
-# 模式与 LDC 领地边界，摘键归未来的 ldc exit；`wsl --unregister` 永不代跑——发行版内有用户数据）
+# 模式与 LDC 领地边界；ldc exit 已落地但不碰 wsl.conf——平台配置归 WDC，ADR-0008，机器代摘与否见
+# legacy-debt 工单08）；`wsl --unregister` 永不代跑——发行版内有用户数据）
 if ($WithWsl -and -not $KeepTools) {
     Write-Phase '退出（可选）- WSL 平台层还原（-WithWsl / T3a）'
     $wslcfg = Join-Path $env:USERPROFILE '.wslconfig'
@@ -271,8 +272,8 @@ if ($WithWsl -and -not $KeepTools) {
             Exit-Step '.wslconfig' $true '已删除（WDC 创建；WSL 回全默认形态），wsl --shutdown 后生效'
         }
     } else { Exit-Step '.wslconfig' $true '本就不在' }
-    Write-Step 'wsl.conf 声明键' 'INFO' '不代跑——指引：发行版内 root 编辑 /etc/wsl.conf 摘 [boot] systemd 与 [user] default 两键（或留给 ldc exit，落地后自动）'
-    Write-Step 'LDC 侧（发行版内环境）' 'INFO' "不代跑——指引：发行版内 ~/dev/ldc 跑 ldc exit（落地后）或按其 configs 清单自卸；仓库目录可删；完整移除发行版：wsl --unregister Ubuntu（**数据全失，自担**）"
+    Write-Step 'wsl.conf 声明键' 'INFO' '不代跑——指引：发行版内 root 编辑 /etc/wsl.conf 摘 [boot] systemd 与 [user] default 两键（ldc exit 不碰 wsl.conf——平台配置归 WDC，ADR-0008）'
+    Write-Step 'LDC 侧（发行版内环境）' 'INFO' "不代跑——指引：发行版内 ~/dev/ldc 跑 ldc exit（LDC v1.0.0 起提供，LDC ADR-0024）或按其 configs 清单自卸；仓库目录可删；完整移除发行版：wsl --unregister Ubuntu（**数据全失，自担**）"
 }
 
 # 机器状态删除（T1/T2 共有）

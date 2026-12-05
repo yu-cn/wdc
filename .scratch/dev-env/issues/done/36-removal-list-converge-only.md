@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] ADR-0007 先落（决策先于代码）；WDC 侧既有裸引用「ADR-0007」就地加 LDC 限定词（与 LDC 侧统筹 ADR 同号不同物）
 - [x] remove-leftovers.ps1：删阶段 3/4/5 与提权 pending 机制，重编号 1/2，头注释改写语义

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] bootstrap 单入口命令可在本机执行并输出分阶段报告
 - [ ] 第一份按域拆分的配置（cli-tools 雏形）声明 Starship 与 fzf 并成功应用

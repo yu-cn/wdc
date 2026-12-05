@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 顶部改造：一句定位 tagline + CI（validate workflow）/ License（MIT）徽章；标题去「个人」前置，正文首句如实说明作者个人环境开源
 - [x] 新增「一条命令得到什么」装箱清单：系统（27 项注册表）/ CLI（17 包）/ 编辑器（VSCode + 32 扩展）/ 语言运行时（vp·uv·Go）/ WSL 侧 / dotfiles，六组带 configs 链接，数字以仓库实测为准

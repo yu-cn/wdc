@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] 定夺：WSL 侧补 `vp env` 三步（环境主人 2026-10-20 批准「工单13 补齐」建议）
 - [x] `have vp`/`have uv` 探测改为显式路径（双布局 vp、`~/.local/bin/uv`），`vp env default/install/on` 三步入列

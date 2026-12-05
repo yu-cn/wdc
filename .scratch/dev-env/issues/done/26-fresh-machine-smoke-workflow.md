@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] fresh-machine.yml（workflow_dispatch、timeout 45min、cmd shell 保证走 5.1 入口）
 - [x] 首跑实录：见 Comments（runner 上的实际行为）

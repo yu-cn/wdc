@@ -9,7 +9,7 @@
 
 **Blocked by:** None
 
-**Status:** needs-triage
+**Status:** done
 
 - [x] winget configure --enable 预置（bootstrap 编排层）
 - [x] vc_redist 预检/预装（install-languages.ps1）

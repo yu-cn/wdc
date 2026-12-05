@@ -8,7 +8,7 @@
 
 **Blocked by:** 01（同版本排队；按并行规则当前会话收口后认领）
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] 冒烟 WSL 段交界面化（代码落地：setup-ubuntu.sh SKIP_LDC 开关 + install-wsl-env CI 传参 + verify 第 5 组 CI 降 SKIP——LDC 本体收敛归 LDC 容器冒烟）；**冒烟验证绿**：Stage 6 从 ~198s 降到 40.2s（root/user 双 SKIP 证据入日志），冒烟全程 13m11s（交界面化前 16m07s）
 - [x] `wdc sync` 收尾 verify = -Quick；`wdc verify -Full` 提示语对齐；帮助/README 同步

@@ -4,7 +4,7 @@
 
 **Blocked by:** 02, 04, 06
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] uv/vp/Go/apt 工具集/gh 在 Ubuntu 内就位且版本策略与 Windows 侧一致（vp 钉版本、Go 钉版本）
 - [ ] wsl-comfort 托管块与 Homebrew 清除，rc 文件由仓库模板接管

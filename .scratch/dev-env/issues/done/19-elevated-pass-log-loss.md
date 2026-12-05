@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] 复现或推断子回合中断原因（不强行复现：实录已记——transcript 断于原生日令段而进程续活约 4.7 分钟后非零退出；落盘后再遇同类中断即自证）
 - [x] 定夺修复方向并实施：子回合输出可靠落盘（2026-10-20 主人批准；当日实测全链路）

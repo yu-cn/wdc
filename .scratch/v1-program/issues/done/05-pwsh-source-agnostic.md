@@ -1,6 +1,6 @@
 # 05 pwsh 配置源不可知化——7.7.0 起 MSI 停发适配
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题（主人 2026-11-21 报告，跨机实录）

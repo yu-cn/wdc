@@ -46,7 +46,7 @@ if (-not $root.Ok) { Write-Step 'root 阶段' 'FAIL' "退出码 $($root.Exit)"; 
 if ($skipLdcArg) {
     Write-Step 'root 阶段' 'SKIP' 'CI 交界面化——LDC install-packages 委托未跑（WDC 最小面无发行版内动作）'
 } else {
-    Write-Step 'root 阶段' 'OK' 'LDC 委托完成（apt/gh/Docker/机器形态三件归 LDC 单一实现，工单41）'
+    Write-Step 'root 阶段' 'OK' 'LDC 委托完成（apt/gh/Docker/机器形态两件——默认 shell / docker 组——归 LDC 单一实现，工单41；wsl.conf 归 WDC，ADR-0008）'
 }
 
 Write-Phase 'WSL user 阶段'

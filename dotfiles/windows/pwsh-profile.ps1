@@ -145,7 +145,7 @@ Register-ArgumentCompleter -CommandName wdc -ScriptBlock {
 
 # --- dotfiles 漂移即时提示（工单24，ADR-0015 口径）：开新终端即见，零漂移静默 ---
 # 信号一「落点漂移」：落点内容 ≠ 模板（机器侧直改渲染物或模板更新未重渲染）——经 ~/.wdc 指针
-#   dot-source 落点映射后逐项 hash 比对（7 个小文件毫秒级；子作用域加载，映射函数不落会话）
+#   dot-source 落点映射后逐项 hash 比对（映射内皆小文件，毫秒级；子作用域加载，映射函数不落会话）
 # 信号二「未提交模板编辑」：git porcelain——「改完记得 commit」红线提醒，非误报（工单24 Comments 定性）
 # --no-optional-locks：不与并行运行的 lazygit/starship 抢 index 锁（只读探测的标准姿势）
 $__wdcRepo = Get-Content "$HOME\.wdc" -ErrorAction SilentlyContinue | Select-Object -First 1

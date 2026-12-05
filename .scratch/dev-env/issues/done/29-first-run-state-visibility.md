@@ -4,7 +4,7 @@
 
 **Blocked by:** None
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `lib/common.ps1`：`Test-GitIdentityEffective`（`--global --includes` 效果级，只判非空不打印值——红线；避开 cwd 仓库 local config 污染，坑⑤）+ `Test-WslEnabled`（Get-Command 守卫；注释标明提权上下文勿调，坑①）
 - [x] `scripts/wdc.ps1` status：dotfiles 漂移之后加「身份文件」「WSL」两步；提权终端跑 status 时 WSL 探测 SKIP（坑①守卫）

@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** needs-triage
+**Status:** done
 
 - [x] 定夺修复方向：Stage 6 补 `-ValidateOnly` 跳过守卫，或 README/脚本注释改口（2026-10-20 定夺：补守卫，文档措辞不动）
 - [x] 按定夺实施并通过仓库的无副作用校验

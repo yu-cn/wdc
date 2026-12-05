@@ -4,7 +4,7 @@
 
 **Blocked by:** 01, 02
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [ ] VSCode 仅存 winget 用户版一份，扩展 23 项装齐
 - [ ] Python 文件保存触发 ruff 格式化与 import 整理；TS/CSS 保存触发 prettier

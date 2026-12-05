@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-human
+**Status:** done
 
 - [x] 修复：条目改为无 source 纯静态（`wsl.exe -d Ubuntu`，两机发行版同名；GUID 保留模板原值以不动主机侧行为），`startingDirectory: ~`
 - [x] 其余机器复验：拉取后重跑 bootstrap，确认 Ubuntu profile 由 fragment 正常供给（模板已无 WSL 条目，各机自适应渲染）（2026-10-20 主机复验通过，见 Comments）

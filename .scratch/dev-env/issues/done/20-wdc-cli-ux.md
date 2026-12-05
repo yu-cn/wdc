@@ -4,7 +4,7 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
 - [x] `scripts/wdc.ps1` 单一实现（六子命令，复用 lib/common.ps1 的报告风格）
 - [x] pwsh profile 与 Git Bash bashrc 改薄包装（~/.wdc 解析 + 转发，错误提示保留）

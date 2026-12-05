@@ -1,5 +1,5 @@
-# starship 提示符 — 三 shell 共用（pwsh / Git Bash / WSL bash）
-# 修改后新开终端即生效；文件由 bootstrap 符号链接到位
+# starship 提示符 — pwsh / Git Bash 共用（WSL bash 侧归姊妹仓库 LDC 的同名模板）
+# 修改后新开终端即生效；文件由 bootstrap 渲染拷贝到位
 # 设计取向：两行式——信息行 + 输入行，只保留高频有用的段
 
 add_newline = false
