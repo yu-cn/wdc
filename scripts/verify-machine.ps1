@@ -51,7 +51,9 @@ Write-Phase '3/6 · 移除清单核销'
 # VSCode 自更新会在安装目录内注册 Developer 签名的 identity MSIX（1.0.x sparse 包，坑13）——非商店第二份；
 # 商店安装必为 Store 签名，按签名只拦真商店版（identity 包按包名卸了会随每次自更新回归）
 Assert 'VSCode 单版本(商店 MSIX 已卸)' { -not (Get-AppxPackage -Name 'Microsoft.VisualStudioCode' -ErrorAction SilentlyContinue | Where-Object SignatureKind -eq 'Store') }
-Assert '.NET Desktop 运行时保留' { ((Get-ChildItem "$env:ProgramFiles\dotnet\shared\Microsoft.WindowsDesktop.App" -EA SilentlyContinue | Measure-Object).Count -ge 1) -or ((Get-ChildItem "${env:ProgramFiles(x86)}\dotnet\shared\Microsoft.WindowsDesktop.App" -EA SilentlyContinue | Measure-Object).Count -ge 1) }
+# 扩展断言已随 bef1b63 全让位退役——扩展归账号态（Settings Sync），无机器侧断言面（v1-program 09 票）
+# .NET Desktop 运行时「保留」断言已撤（legacy-debt 工单07）：它是 ADR-0007 卸 .NET SDK 时代的保护性断言，
+# 如今声明面无任何 dotnet 包——未装该运行时的机器会无条件 FAIL，与「机器与声明一致」无关
 # 扩展断言已随 bef1b63 全让位退役——扩展归账号态（Settings Sync），无机器侧断言面（v1-program 09 票）
 
 Write-Phase '4/6 · 语言栈'

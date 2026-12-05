@@ -33,13 +33,9 @@ ensure_ldc() {
     fi
     if [ ! -d "$dir" ]; then
         log "clone LDC → $dir"
-        # 死链预清（WDC 坑15 / LDC 同构实录）：仓库缺席期 ~/.gitconfig 若为死链，git 一切命令
-        # fatal、clone 本身也跑不了——只清「链接在位且目标已消失」的死链，真文件不动；
-        # clone 后 user 阶段委托 LDC bootstrap 渲染拷贝覆盖（install-dotfiles.sh，LDC ADR-0015）
-        if [ -L "$HOME/.gitconfig" ] && [ ! -e "$HOME/.gitconfig" ]; then
-            rm -f "$HOME/.gitconfig"
-            log "已清死链 ~/.gitconfig（目标已消失；clone 后 bootstrap 渲染拷贝覆盖）"
-        fi
+        # 无死链预清（legacy-debt 工单07 撤除；WDC 坑15 的 Windows 侧 fatal 不适用于 Linux）：git 对读不到的
+        # 用户配置按缺席处理——~/.gitconfig 死链下 clone 照常成功（WSL 临时 HOME 实测 rc=0）；真到 LDC bootstrap
+        # 那一步，install-dotfiles.sh 会把符号链接（含死链）替换为渲染拷贝（LDC ADR-0015）
         mkdir -p "$(dirname "$dir")"
         git clone "$LDC_URL" "$dir"
     fi

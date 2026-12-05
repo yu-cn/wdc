@@ -179,7 +179,7 @@ wdc upgrade-git — Git for Windows 升级专用通道（坑14，工单43）
   Git.Git 声明 useLatest：出新版后全量收敛即试图升级，而 agent 会话宿主即 Git Bash，
   安装器 in-use 检查必拦（/FORCECLOSEAPPLICATIONS 无效）→ Stage 3 cli-tools 域 FAIL。
   本命令登记 HIGHEST 一次性计划任务（2 分钟后起跑）执行 scripts/adhoc/git-upgrade-task.ps1：
-  先等本会话 bash/sh 清零且连续 3×5s 静默 → winget 升级 → 校验/还原 etc\gitconfig（坑14③）。
+  先等本会话 bash/sh 清零且连续 3×5s 静默 → winget 升级 → 落版本与收尾标记。
   未提权会话经 sudo 登记（UAC 弹窗请放行）；完成后 git --version 验证、wdc sync 恢复收敛；
   进度/排障日志：scripts/adhoc/git-upgrade-schtasks.log。
 '@
@@ -278,8 +278,9 @@ switch ($Command) {
         # 首跑两件手工事的状态可见（工单29）：身份占位未填则「拒提交」护栏仍在；WSL 未启用/Ubuntu 未装则收敛未完成
         $identityOk = Test-GitIdentityEffective
         $wslState = 'ok'
-        if (Test-IsElevated) { $wslState = 'skipped-elevated' }
-        elseif (-not (Test-WslEnabled)) { $wslState = 'not-enabled' }
+        # 提权上下文不再保守跳过（legacy-debt 工单07）：探测全走 Invoke-WslBounded 的临时文件捕获，
+        # 坑①的挂死条件（提权 + PS 管道捕获）不成立——与同会话 wdc verify 口径一致
+        if (-not (Test-WslEnabled)) { $wslState = 'not-enabled' }
         elseif ((Get-WslDistros) -notcontains 'Ubuntu') { $wslState = 'no-ubuntu' }
         # 上游检查提醒已撤（2026-11-07 主人定夺：wdc 无严格意义上的上游，ADR-0001 修订标注；账本封卷）
         $lastLog = $null; $lastName = ''; $lastVerdict = ''
@@ -331,7 +332,6 @@ switch ($Command) {
         else { Write-Step '身份文件' 'FAIL' '未填写——编辑 ~/.gitidentity（占位已生成）；不填则 git 拒绝提交' }
         switch ($wslState) {
             'ok' { Write-Step 'WSL' 'OK' 'Ubuntu 已就位' }
-            'skipped-elevated' { Write-Step 'WSL' 'SKIP' '提权上下文保守跳过探测（坑①）——普通终端再跑 wdc status' }
             'not-enabled' { Write-Step 'WSL' 'FAIL' '未启用——管理员终端 wsl --install 并重启，然后重跑 bootstrap' }
             'no-ubuntu' { Write-Step 'WSL' 'FAIL' 'Ubuntu 未装——管理员终端 wsl --install -d Ubuntu，然后重跑 bootstrap' }
         }
