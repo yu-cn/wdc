@@ -11,7 +11,7 @@
   - 结构 `<type>(可选 scope): 中文描述` + 空行 + 可选正文 + 空行 + 可选脚注；
   - feat / fix 为规范保留 type，直接驱动版本号：feat→MINOR、fix→PATCH；v0.x 阶段破坏性变更按 semver 走 MINOR；
   - 扩展 type 用惯用集：build / chore / ci / docs / perf / refactor / revert / style / test；
-  - scope 可选：单一主落点明显时取组件 / 域名，跨域大改省略；名词用英文；词表按仓登记——**LDC**：bootstrap · install-packages · user-tools · dotfiles · desktop · docker · cli · verify · plan · configs · pins · validate · ci · agents · standard · dev-env；**WDC**：bootstrap · validate · cli · configs · dotfiles · wsl · remove-leftovers · triage · inventory · upstream · fonts · wt · base-windows · cli-tools · editors · adr · agents · docs · standard · dev-env · ci（新组件随 ADR/工单增补词表）；
+  - scope 可选：单一主落点明显时取组件 / 域名，跨域大改省略；名词用英文；词表按仓登记——**LDC**：bootstrap · install-packages · user-tools · dotfiles · desktop · docker · cli · verify · plan · configs · pins · validate · ci · agents · standard · dev-env；**WDC**：bootstrap · get · validate · verify · cli · configs · dotfiles · wsl · wt · exit · triage · clean-legacy · remove-leftovers · inventory · base-windows · cli-tools · editors · adr · agents · docs · standard · changelog · dev-env · scratch · ci（新组件随 ADR/工单增补词表，退役组件同批除名）；
   - 描述全中文、动词开头、句末不加句号（Angular 惯例；规范本身不限制语言）；
   - 破坏性变更：type 后加 `!` 或脚注 `BREAKING CHANGE: 说明`；
   - 锚点（工单 / ADR / CI run id）写正文或脚注，脚注用 git trailer 形态（如 `Refs: 工单07`）。
@@ -23,7 +23,7 @@
 - 布局：按特性域分目录（两仓主战场均为 `dev-env/`）；LDC 文件名 `NN-主题.md` 编号递增不复用，WDC 沿用其既有目录结构。
 - 生命周期：**新开**（背景 / 内容 / 验收清单三段）→ **进行**（勾选 + 实录）→ **收口**（实录补验证锚点：CI run id、真机证据；**收口即时置终态**：`Status:` 行同步置终态 + 移入 `done/`，与实录同批完成——「票未归档」会让后续巡检误判「已实现为未实现」（2026-11-01 双仓两连误判实录：wdc ③a、ldc upstream-borrow 01–03 均已实现而票面不可读）。工单完成即归档保留——工单即档案，不删除。）
 - **实录纪律**：失败与事故必须入档（先例：validate 的 jq 硬依赖事故）；一句话可迁移的教训升级进 AGENTS 红线。
-- 跨仓引用写明仓库名：「wdc 工单32 反哺 LDC 438f77c」形态。
+- 跨仓引用写明仓库名：「wdc 工单32 反哺 LDC 368f74d」形态。
 
 ## 3. ADR
 
