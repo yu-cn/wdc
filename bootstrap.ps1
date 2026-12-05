@@ -36,6 +36,19 @@ function Get-PwshExe {
     return $null
 }
 
+function Test-PwshMsiForm {
+    # pwsh 安装形态判定（legacy-debt 工单07）：MSIX / 商店形态一律落在 WindowsApps 下（包安装目录，或
+    # %LOCALAPPDATA%\Microsoft\WindowsApps 执行别名）；其余按 MSI。判不出路径时按非 MSI（不提示）。
+    # 7.7.0 起官方停发 MSI——MSI 形态的机器 winget 不能跨形态升级，且被拒时退出码为 0（坑19 假绿）
+    param([string]$ExePath)
+    return [bool]($ExePath -and ($ExePath -notmatch '\\WindowsApps\\'))
+}
+
+function Write-PwshMsiHint {
+    # MSI 形态「有新版却升不了」的如实指引：任何入口都不会自动升，不再把人指向 5.1 入口（那条路同样被拒）
+    Write-Host '[bootstrap] PowerShell 7 有新版，但本机是 MSI 形态——7.7 起官方只发 MSIX，winget 不能跨形态升级（任何入口都不会自动升；7.6 LTS 可继续用）。要上 7.7 手动两步：winget uninstall -e --id Microsoft.PowerShell → winget install -e --id Microsoft.PowerShell --source winget。详见 docs/upgrade-v1.md' -ForegroundColor Yellow
+}
+
 if ($PSVersionTable.PSVersion.Major -lt 7) {
     Write-Host '[bootstrap] 当前为 Windows PowerShell 5.1 —— 确认 PowerShell 7 运行时…'
     $pwshExe = Get-PwshExe
@@ -68,8 +81,12 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
         & cmd /c 'winget upgrade -e --id Microsoft.PowerShell --accept-package-agreements --accept-source-agreements --disable-interactivity' | Out-Null
         # 0x8A15002B = APPINSTALLER_CLI_ERROR_UPDATE_NOT_APPLICABLE（无适用升级）——已是最新时的正常退出码，非错误
         $noUpgrade = -1978335189
-        if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne $noUpgrade) {
-            Write-Host "[bootstrap] PowerShell 7 升级未完成（winget 退出码 $LASTEXITCODE）——继续用现有版本" -ForegroundColor Yellow
+        $wc = $LASTEXITCODE
+        if ($wc -ne 0 -and $wc -ne $noUpgrade) {
+            Write-Host "[bootstrap] PowerShell 7 升级未完成（winget 退出码 $wc）——继续用现有版本" -ForegroundColor Yellow
+        } elseif ($wc -eq 0 -and (Test-PwshMsiForm (Get-PwshExe))) {
+            # 退出码 0 但没升成：MSI 形态被跨形态拒绝（坑19）——如实指引，不当成功吞掉
+            Write-PwshMsiHint
         }
         $pwshExe = Get-PwshExe
         if (-not $pwshExe) {
@@ -82,7 +99,9 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     Write-Host "[bootstrap] PowerShell 7 就位（$pwshExe），切换运行时继续"
 } else {
     # pwsh 宿主（wdc sync 常态）：绝不在本宿主内升级 PS7——MSI 会强杀整条链（工单27 runner 实证）；
-    # 只做列表探测并提示（不安装），一次性升级走 5.1 入口
+    # 只做探测并提示，一次性升级走 5.1 入口。
+    # 退出码 0 的判读按安装形态分流（legacy-debt 工单07）：MSI 形态下 winget 跨形态升级被拒却回 0（坑19），
+    # 指向 5.1 入口是死路（那条路同样被拒）——直接给 docs/upgrade-v1.md 的手动两步；MSIX 形态沿用原提示
     if (-not $ValidateOnly) {
         # 探测必须带界等待：winget 下载走 GitHub Releases，网络形态不稳时会无限挂起、
         # 隐形卡死在 Stage 0 之前（2026-10-26 LETH 实录：黑屏 12 分钟）——60s 未完成按
@@ -91,7 +110,11 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
         if (-not $probe.WaitForExit(60000)) {
             taskkill /PID $probe.Id /T /F | Out-Null
         } elseif ($probe.ExitCode -eq 0) {
-            Write-Host '[bootstrap] PowerShell 7 有新版：本入口跑在 pwsh 宿主内、不自动升级（防 MSI 杀宿主）。一次性升级：powershell -ExecutionPolicy Bypass -File bootstrap.ps1' -ForegroundColor Yellow
+            if (Test-PwshMsiForm ([System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName)) {
+                Write-PwshMsiHint
+            } else {
+                Write-Host '[bootstrap] PowerShell 7 有新版：本入口跑在 pwsh 宿主内、不自动升级（防 MSI 杀宿主）。一次性升级：powershell -ExecutionPolicy Bypass -File bootstrap.ps1' -ForegroundColor Yellow
+            }
         }
     }
 }
