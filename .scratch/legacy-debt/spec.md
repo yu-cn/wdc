@@ -34,3 +34,4 @@
 
 - 2026-12-05 实施批完成：工单 01–06 各一个实现提交 + CHANGELOG 记账（49dd93f），验证锚点见各票 Comments。工单 07–10 保持待裁定，留在 `issues/` 根。
 - 2026-12-05 裁定批完成（同日，主人授权按建议裁定）：工单 07–11 全部落地，实现提交九笔 + LDC 侧一笔 + 同源同步一笔，CHANGELOG 同批记账；验证锚点与未实测项见各票 Comments（工单07 ⑦ 的 MSI 分支、工单08 的真机完整退出均未实测）。本批后 `issues/` 根清空，十一票全在 `done/`。
+- 2026-12-05 冒烟锚点：新 HEAD（0c3b45c）手动 dispatch fresh-machine 例行腿，run 47508491711 全绿——fresh clone → 5.1 入口 bootstrap → 幂等重跑零变更 → verify → 快照断言 → clean-legacy 零发现 → exit 完整退出，约 15 分钟。**不在覆盖面内**的三处仍以各票所记为准：`-WithWsl` 摘键（CI 的 exit 腿不带该开关、runner 无发行版）、三域漂移判定（CI 跑 verify -Quick）、pwsh 升级的 MSI 分支；「退了→装」重装腿按例未跑（发版前全环时再跑）。
