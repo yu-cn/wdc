@@ -59,13 +59,11 @@ foreach ($rootScript in 'bootstrap.ps1', 'bootstrap-main.ps1') {
 $self = Get-Item $PSCommandPath
 $scriptFiles = @($scriptFiles | Where-Object { $_.FullName -ne $self.FullName })
 
+# PSScriptAnalyzer 缺失时降级放行、CI 兜底（dev-standard §4「不得引入解释器之外的运行时硬依赖」；
+# legacy-debt 工单10）：此前首跑会 Install-Module 到用户范围——与本入口的「无副作用」承诺有出入。
+# 完整静态检查所需模块改由 CI 工作流自备（见 .github/workflows/validate.yml）
 if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) {
-    try {
-        Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -Confirm:$false -ErrorAction Stop | Out-Null
-        Write-Step 'PSScriptAnalyzer' 'CHANGED' '已按用户范围安装（仅为校验工具，不污染系统）'
-    } catch {
-        Write-Step 'PSScriptAnalyzer' 'SKIP' "安装失败，退回语法解析检查：$($_.Exception.Message)"
-    }
+    Write-Step 'PSScriptAnalyzer' 'SKIP' "未装——降级为语法解析检查，完整静态检查由 CI 兜底。本地要完整检查：Install-Module PSScriptAnalyzer -Scope CurrentUser"
 }
 
 foreach ($f in $scriptFiles) {

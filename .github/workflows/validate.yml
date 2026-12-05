@@ -34,6 +34,12 @@ jobs:
       # 确实短路 store 试装（机制源码实证），但冷机首调反涨至 85s——30MB 未签名处理器/适配器解压 +
       # 首用初始化比 store 试装税贵四倍，整跑 111s 全场最差。经验阶梯终局：基线 ~50s < settings 关源
       # 更新 57s < State 目录缓存 54s < 钉版 dsc 111s——基线即地板。
+      # validate.ps1 恪守无副作用（legacy-debt 工单10：不再在脚本内自动装模块，缺失即降级语法级检查）；
+      # 完整静态检查所需的 PSScriptAnalyzer 由 CI 自备——windows-latest 镜像预装，缺了才装，
+      # 不让关卡强度依赖镜像内容（dev-standard §4「缺失时降级放行 + CI 兜底」）
+      - name: CI 自备 PSScriptAnalyzer（缺失才装）
+        shell: pwsh
+        run: if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -Confirm:$false }
       - name: 无副作用校验（winget schema + 脚本静态检查）
         shell: pwsh
         run: ./validate.ps1
