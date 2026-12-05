@@ -25,7 +25,9 @@ if (-not $wslUser) {
     exit 1
 }
 $setupSh = "$repoWsl/scripts/wsl/setup-ubuntu.sh"
-$winIdentity = "/mnt/c/Users/$env:USERNAME/.gitidentity"
+# 身份带过源文件运行时解析（legacy-debt 工单10）：此前写死 /mnt/c/Users/<USERNAME>，Windows 用户目录不在 C 盘时
+# 身份带不过去——仓库红线「脚本需要本机路径时运行时解析，不写字面量」
+$winIdentity = ConvertTo-WslPath (Join-Path $HOME '.gitidentity')
 # CI 冒烟降级开关：Windows 侧判定（$env:GITHUB_ACTIONS）显式传参——WSL 发行版不继承宿主 env
 #（仅 WSLENV 声明的跨界），在发行版内探测恒空（run 40217849824 实录）；LDC_SMOKE 让 LDC bootstrap
 # 的占位身份待办降级不计（LDC ADR-0004），真机不传、护栏不动
