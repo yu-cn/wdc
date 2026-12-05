@@ -9,9 +9,20 @@
 
 ## [Unreleased]
 
+### Added
+- validate 增「仓内路径引用」断言（legacy-debt 工单06）：脚本与配置里指向仓内文件的字面路径若已不存在，提交即红。机制退役漏清引用此前三起同根——vp 退役留下指向已删文件的 `.gitattributes` 规则、上游检查迁址后基线路径没跟上、让位批删了扩展清单却漏改 verify（致 v1.0.0 的 `wdc verify` 必红，v1.0.1 才补）——此后在提交时拦。口径从严防误报：`.md` 的史档性引用与运行期 `*.log` 不计
+
 ### Changed
 - validate 的 push 触发加 paths 过滤：只圈 validate.ps1 实际读取面（configs / scripts / bootstrap 双入口 / cli-parity 契约 / validate.ps1 / 本工作流），纯文档提交（CHANGELOG、README、ADR、GLOSSARY、AGENTS、.scratch）不再起 runner——代价是这类 push 无 CI 绿勾记录（本地 pre-commit 硬关不因此松；PR 触发不过滤、外部贡献照旧全跑）
 - bashrc 模板（Git Bash / WSL 同源）：交互式敲 `powershell` 改走 pwsh 7——有 `pwsh` 才建别名，无则保持原命令；移除手拼的 MSI pwsh PATH 行（7.7 起 MSI 停发，安装器 / MSIX 别名本就进 PATH）。存量机下次 sync 重渲染生效
+- 移除清单只剩 VSCode 商店版一类（legacy-debt 工单04，[ADR-0007](docs/adr/0007-removal-list-converge-only.md) 修订标注）：bootstrap Stage 5 不再随航清扫退役的 WT fragments 与 vp 残留（三布局目录 + 用户 PATH）——前者本仓机制早于首个 tag 退役、后者两主人机已收口，常驻路径上只剩空转；两类统一归 `wdc clean-legacy`（默认只报告，`-Fix` 才清）。**存量机影响**：≤v0.8.0 升级且曾用 vp 的机器，vp 残留不再随 bootstrap 自动清——按 [docs/upgrade-v1.md](docs/upgrade-v1.md) 既有步骤 `wdc clean-legacy` → 确认后 `-Fix`；`wdc exit` 完整退出仍自动清扫
+- 死代码清除（legacy-debt 工单02）：bootstrap 入口去掉从未接线的 `-ElevatedPass` 透传与两处恒真守卫，`Invoke-Subscript` 去掉无人使用的 `-ArgumentList`，`.gitattributes` 摘掉指向已删文件的 `configs/vp-version` 规则，dotfiles 阶段编号 3→2（原第 3 段是为 WSL 侧留的占位）。无行为变更（仅阶段编号文案）
+- 文档与模板注释对齐既成事实（legacy-debt 工单05）：README 五处（dotfiles 清单去 VS Code settings/keybindings 并补 pwsh profile、starship 不再称三 shell 共用、`.wslconfig` 派生值渲染口径、编辑器偏好不入仓、dotfiles/wsl 已移交 LDC）；ADR-0002 / 0004 / 0008 / 0010 补修订标注（0008 内存公式回写为「夹 4–16GB 且宿主留 4GB」；0010 校正——LDC 的 `ldc exit` 已随 LDC v1.0.0 发布但**不碰 wsl.conf**，`wdc exit -WithWsl` 对两声明键仍只打印指引）；gitconfig / starship.toml / bashrc 模板注释里的「符号链接」改「渲染拷贝」。**存量机影响**：五份模板的注释行有变——拉取后 `wdc verify` 至多 5 项落点断言在重渲染前为 FAIL，下次 `wdc sync` 重渲染即恢复；落点有机器侧改动的照常先轮转备份（想保留自己的改动，先 `wdc triage` 吸收）
+
+### Fixed
+- `wdc triage` 不遵循「CLI 装否」选择（legacy-debt 工单01）：选了「不装 wdc 命令」的机器上，「还原」把含 wdc 段的完整模板整份拷回落点——shell 配置重新出现 WDC 痕迹，与 bootstrap 渲染口径不一致；「吸收」则把剥段后的落点内容回写模板，wdc 段从模板永久丢失。现与 bootstrap 同一渲染来源：不装则还原仍剥段、吸收对带 wdc 段的模板直接拒绝并指引；装了的机器行为不变
+- `scripts/adhoc/check-upstream.ps1` 自迁址起跑不通（legacy-debt 工单03）：上游检查 2026-11-07 移入 `scripts/adhoc/` 后，基线仍按旧相对路径找 `docs/upstream-baseline.json`。现指向同目录的 `upstream-baseline.json`（ADR-0001 保留的历史工具，对现有 22 包基线实跑可用）
+- bootstrap「CLI 改选」提示失实（legacy-debt 工单01）：选了「不装」后提示「重跑 bootstrap 可改选」，但选择已记录、重跑不会再问。提示改为真实路径——删除 `%LOCALAPPDATA%\wdc\cli.json` 后重跑，或 `wdc exit` 后重装
 
 ## [1.0.1] - 2026-11-22
 
