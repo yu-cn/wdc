@@ -1,6 +1,15 @@
 # Microsoft.PowerShell_profile.ps1 — WDC 统一 pwsh 配置（仓库 dotfiles 管理）
 # 原则：所有初始化均带存在性守卫——未完成 bootstrap 的机器上打开终端不报错
 
+# --- 控制台 UTF-8（ADR-0011；ACP=936 的中文机器上 pwsh 默认按 GBK 解码子进程 stdout）---
+# 输出/输入编码与管道给原生程序的编码统一 UTF-8：交互式会话捕获 Python 等 UTF-8 产物不再乱码。
+# 系统代码页刻意不动（GBK 老程序兼容）；WDC 各脚本入口的自设纪律不变（-NoProfile 面独立）
+try {
+    [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+    [Console]::InputEncoding = [System.Text.Encoding]::UTF8
+    $OutputEncoding = [System.Text.Encoding]::UTF8
+} catch { }   # 输出被重定向 / 无控制台宿主时静默降级（守卫原则）
+
 # --- mise 的语言环境（mise 由 cli-tools 域 winget 安装；activate 供按目录切换，全局 node 经 shims 解析）---
 $miseCmd = Get-Command mise -ErrorAction SilentlyContinue
 if ($miseCmd) { (& $miseCmd.Source activate pwsh) | Out-String | Invoke-Expression }

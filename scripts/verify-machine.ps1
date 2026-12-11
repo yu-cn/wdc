@@ -80,6 +80,11 @@ Assert 'node 默认环境可解析（mise exec node）' {
     $mise -and ((& $mise exec node -- node -v) 2>$null)
 }
 Assert 'uv 就位' { Get-Command uv -ErrorAction SilentlyContinue }
+# Python UTF-8 模式声明（ADR-0011）：读用户级环境变量，不看当前会话（会话可能由宿主注入同名变量）；
+# 断「与声明一致」而非「此刻进程编码」，后者随进程树起点变
+Assert 'Python UTF-8 模式声明（PYTHONUTF8=1）' {
+    [Environment]::GetEnvironmentVariable('PYTHONUTF8', 'User') -eq '1'
+} '重跑 bootstrap（Stage 4 install-languages 幂等写用户级变量）；已运行的进程树不回溯，新开终端生效'
 
 # WSL 默认用户自动探测（Get-WslDefaultUser；硬编码用户名会误伤默认用户名不同的机器，工单12族）
 $wslUser = Get-WslDefaultUser

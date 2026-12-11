@@ -166,7 +166,7 @@ function Show-ExitPlan {
             Write-Step 'WSL 平台层（-WithWsl）' 'INFO' '.wslconfig 自动还原（.bak 原文件/无则删）；wsl.conf 声明键保护摘除（只摘仍等于声明值的键，机器侧改过值的保留并报告；摘空即删文件）——摘后 systemd 不再随发行版启动，LDC 装的 Docker Engine 依赖它，发行版内环境请先 ldc exit；发行版卸载（wsl --unregister）与 LDC 侧只指路'
         }
     }
-    Write-Step '机器状态删除' 'INFO' '%LOCALAPPDATA%\wdc（账本/渲染账本/缓存/pre-install 快照）+ ~/.wdc 指针 + 死计划任务'
+    Write-Step '机器状态删除' 'INFO' '%LOCALAPPDATA%\wdc（账本/渲染账本/缓存/pre-install 快照）+ ~/.wdc 指针 + 死计划任务 + 用户级 PYTHONUTF8=1（ADR-0011，只删仍等于声明值的）'
     Write-Step '不碰' 'INFO' '机器自留地（ADR-0003）· 语言数据面（runtime/venvs/cache）· 已除名软件（Chrome）· ~/.gitidentity · 仓库 clone 本身（自行处置）'
     Write-Step '数据面注记' 'INFO' 'T2 卸载 mise/uv 本体（声明包），其管理的 runtime/venvs 留在原位——`~/.local/share/mise`、uv cache 等不删'
 }
@@ -339,6 +339,17 @@ else { Exit-Step '%LOCALAPPDATA%\wdc' $true '本就不在' }
 $ptr = Join-Path $HOME '.wdc'
 if (Test-Path $ptr) { Remove-Item -Path $ptr -Force; Exit-Step '~/.wdc 指针' $true '已删除' }
 else { Exit-Step '~/.wdc 指针' $true '本就不在' }
+# Python UTF-8 模式声明回收（ADR-0011；T1/T2 共有）：只删仍等于声明值 1 的用户级变量，
+# 机器侧改过值的保留并报告（wsl.conf 保护摘除同款语义——退出不弄坏用户环境）
+$pyUtf8 = [Environment]::GetEnvironmentVariable('PYTHONUTF8', 'User')
+if ($pyUtf8 -eq '1') {
+    [Environment]::SetEnvironmentVariable('PYTHONUTF8', $null, 'User')
+    Exit-Step 'PYTHONUTF8 用户环境变量' $true '已删（仍等于声明值 1）'
+} elseif ($null -eq $pyUtf8) {
+    Exit-Step 'PYTHONUTF8 用户环境变量' $true '本就不在'
+} else {
+    Exit-Step 'PYTHONUTF8 用户环境变量' $true "值已被机器侧改动（$pyUtf8）——保护不动"
+}
 # T1 不经 clean-legacy——死计划任务就地清
 if ($KeepTools) {
     $tasks = @((& schtasks.exe /Query /FO CSV 2>$null | ConvertFrom-Csv) |
@@ -359,6 +370,8 @@ if (Test-Path (Join-Path $env:LOCALAPPDATA 'wdc')) { $va = $false; Write-Step '�
 else { Write-Step '状态目录已清' 'OK' '' }
 if (Test-Path (Join-Path $HOME '.wdc')) { $va = $false; Write-Step '指针已清' 'FAIL' '~/.wdc 仍在' }
 else { Write-Step '指针已清' 'OK' '' }
+if ([Environment]::GetEnvironmentVariable('PYTHONUTF8', 'User') -eq '1') { $va = $false; Write-Step 'PYTHONUTF8 已清' 'FAIL' '用户级声明值 1 仍在' }
+else { Write-Step 'PYTHONUTF8 已清' 'OK' '' }
 if (-not $KeepTools) {
     foreach ($d in $dotfilesPlan) {
         if (Test-Path -LiteralPath "$($d.Target).bak") { $va = $false; Write-Step "备份链已清 $($d.Name)" 'FAIL' '.bak 仍在' }

@@ -59,4 +59,16 @@ if (($userPath -split ';') -notcontains $shims) {
 } else {
     Write-Step 'mise shims → 用户 PATH' 'OK' "已在位（$shims）"
 }
+
+# Python UTF-8 模式（ADR-0011）：用户级 PYTHONUTF8=1 让任何终端的 Python 默认走 UTF-8——
+# stdio、open() 默认编码、locale.getpreferredencoding() 一并覆盖（PEP 540；PYTHONIOENCODING 只修 stdio 不彻底）。
+# 此前只有 agent 会话宿主注入该变量，脱离会话的普通终端仍按 cp936，打印 €/emoji 即 UnicodeEncodeError。
+# 只写用户级、无需提权；系统代码页刻意不动（GBK 老程序兼容）。已运行的进程树不回溯，新开终端即生效。
+$pyUtf8 = [Environment]::GetEnvironmentVariable('PYTHONUTF8', 'User')
+if ($pyUtf8 -ne '1') {
+    [Environment]::SetEnvironmentVariable('PYTHONUTF8', '1', 'User')
+    Write-Step 'PYTHONUTF8 → 用户环境变量' 'CHANGED' '已写入 1（新开终端生效）'
+} else {
+    Write-Step 'PYTHONUTF8 → 用户环境变量' 'OK' '已在位（1）'
+}
 exit 0

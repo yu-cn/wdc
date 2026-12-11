@@ -9,6 +9,13 @@
 
 ## [Unreleased]
 
+### Added
+- Windows 语言环境 UTF-8 声明化（win-utf8 工单01，[ADR-0011](docs/adr/0011-windows-utf8-declared.md)）：任意终端里 Python 默认按 UTF-8 读写——`PYTHONUTF8=1` 由 bootstrap Stage 4 幂等写入用户级环境变量（stdio、`open()` 默认编码、`locale.getpreferredencoding()` 一并覆盖），`wdc verify` 断言其与声明一致，`wdc exit` 回收；此前只有 agent 会话宿主注入该变量，普通终端打印 `€`/emoji 即报 `UnicodeEncodeError`、默认按 GBK 读 UTF-8 文件。**存量机影响**：下次 `wdc sync` 收敛后，新开的终端即生效；已运行的进程树不回溯，无需重启、无需提权
+
+### Changed
+- pwsh profile 模板自设控制台 UTF-8（win-utf8 工单01，ADR-0011）：交互式 pwsh 会话的输出/输入编码与管道给原生程序的编码统一 UTF-8，捕获 Python 等 UTF-8 中文产物不再乱码（此前按 `gb2312` 解码会损坏成另一串中文，属数据问题而非仅显示问题）。系统代码页保持 936 不动；仓库脚本入口原有的自设 UTF-8 纪律不变（-NoProfile 面独立）。**存量机影响**：profile 模板有变——下次 `wdc sync` 重渲染前 `wdc verify` 的该落点断言会 FAIL，重渲染后恢复；少数按 GBK 输出的原生程序中文在 UTF-8 解码下可能花屏，属已接受的取舍
+- 坑3 口径订正（`docs/agents/collaboration.md`）：「控制台乱码只是显示问题」改为显示问题与跨进程捕获数据问题二分，写明根治面与剩余取舍
+
 ## [1.1.0] - 2026-12-05
 
 > 历史包袱清偿批（legacy-debt 工单01–11）+ wsl.conf 退出面补齐：撤除根因已消失的五处守卫、开终端漂移横幅撤出启动路径、`wdc exit -WithWsl` 保护摘除 wsl.conf 声明键，另修六项现行缺陷，validate 增两道关卡（仓内路径引用断言、`.wslconfig` 备份语义单测）；无破坏性变更。验证锚点：全环 CI run 47534229312 全绿（bootstrap → 幂等重跑 → verify → 快照断言 → clean-legacy 零发现 → exit 全退 → 退了→装），例行腿 run 47508491711 亦绿。
