@@ -9,6 +9,10 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
+> Windows 语言环境 UTF-8 声明化（[ADR-0011](docs/adr/0011-windows-utf8-declared.md)，win-utf8 工单01）：把 Python 默认 UTF-8 读写与交互式 pwsh 的 UTF-8 捕获面纳入声明、验收与退出三段生命周期，系统代码页保持 936 不动；无破坏性变更。验证锚点：全环 CI run 48829061809 九腿全绿（bootstrap → 幂等重跑 → verify → 快照断言 → clean-legacy 零发现 → exit 全退 → 退了→装），push 触发的 validate run 48826668710 亦绿。
+
 ### Added
 - Windows 语言环境 UTF-8 声明化（win-utf8 工单01，[ADR-0011](docs/adr/0011-windows-utf8-declared.md)）：任意终端里 Python 默认按 UTF-8 读写——`PYTHONUTF8=1` 由 bootstrap Stage 4 幂等写入用户级环境变量（stdio、`open()` 默认编码、`locale.getpreferredencoding()` 一并覆盖），`wdc verify` 断言其与声明一致，`wdc exit` 回收；此前只有 agent 会话宿主注入该变量，普通终端打印 `€`/emoji 即报 `UnicodeEncodeError`、默认按 GBK 读 UTF-8 文件。**存量机影响**：下次 `wdc sync` 收敛后，新开的终端即生效；已运行的进程树不回溯，无需重启、无需提权
 
@@ -222,7 +226,8 @@
 ### Added
 - 开源基线（[v0.1.0](https://github.com/yu-cn/wdc/releases/tag/v0.1.0)）：MIT、README 门面化、CONTRIBUTING、fork 跟随指南；裸机入口降门槛（PowerShell 5.1 自举 PowerShell 7）；WSL 侧 Docker Engine 纳入默认；pre-commit 钩子接线 + verify 断言 + dotfiles 漂移即时提示；fresh-machine 手动冒烟工作流
 
-[Unreleased]: https://github.com/yu-cn/wdc/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/yu-cn/wdc/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/yu-cn/wdc/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/yu-cn/wdc/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/yu-cn/wdc/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/yu-cn/wdc/compare/v0.14.0...v1.0.0
