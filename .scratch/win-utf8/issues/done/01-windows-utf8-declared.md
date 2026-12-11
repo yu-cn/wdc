@@ -40,3 +40,4 @@ Type: task
 - 意外副作用（如实记录）：`~/.bashrc` 落点原本与模板不一致，按 ADR-0015 语义备份 `~/.bashrc.bak` 后重渲染；去 CR 比对确认唯一差异是旧行 `export COREPACK_NPM_REGISTRY=https://registry.npmmirror.com`（npmmirror 镜像残留）——2026-12-11 主人已定夺开发源回官方默认，此行撤除与既有决策一致，备份留在 `~/.bashrc.bak` 可供 `wdc triage` 吸收核对。
 - 剩余边界（ADR-0011 已写明）：系统 ACP 保持 936 不动；用户级环境变量写入后已运行的进程树不回溯，需新开终端；`pwsh -NoProfile` 面由仓库脚本自设纪律覆盖，PS 5.1 profile 属机器自留地不碰；少数按 GBK 输出的原生程序中文在 UTF-8 解码下可能花屏。
 - 验证锚点：push 触发的 CI validate run 48826668710 全绿（1m32s）；本地 `pwsh validate.ps1` 与 `pwsh scripts/verify-machine.ps1 -Quick` 亦全绿。
+- 2026-12-12 发版实录：主人「按你建议来」→ 全环冒烟 run 48829061809 九腿全绿（含幂等重跑零 CHANGED、verify 新增断言、exit 回收与断言、退了→装）→ CHANGELOG 收节 v1.2.0（592e6df）→ annotated tag + 同会话 `gh release create --latest`（tag 注释含验证锚点，release 四段式 notes）；API 核实 v1.2.0 为 latest、非 draft / 非 prerelease。单仓独发（无委托契约 / 同源规范 / 同值钉子联动，不与 LDC 追版本号）。
