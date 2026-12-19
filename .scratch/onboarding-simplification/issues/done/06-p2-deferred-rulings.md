@@ -24,3 +24,4 @@
   3. **#3 不做（维持现状）**：命令面职责收敛牵动 12 命令表、3 处补全解析器、`docs/cli-parity.md` 双仓契约、Tab 解析、README 与 LDC 侧；LDC 侧刚随 ADR-0026 退役自己的快速路径、两仓各自表述已定，按 dev-standard §6「跨仓改动按序推进、绝不并行」无跨仓协同指令不动。四个只读诊断的重叠属 ADR-0009 点名保留的按需工具面。
   4. **#4 不做（维持现状）**：三份同源拷贝主作者位在 LDC，周检 guard ＋ 两仓 validate 断言构成防漂移链；LDC 会话当前活跃（本日刚推 `ldc eaa34a8` / WDC 同步 `32adad6`），「若 LDC 会话不再活跃」的前提不成立。属 dev-standard §6 治理决策，本会话不单方面改。
 - 2026-12-19（裁定附记）：归档票中 21 张未勾选验收框（84 个）维持史档现状，不代主人勾箱；本票裁定不改任何史档正文。未实测项的补测结果记后续 Comments / spec 实录。
+- 2026-12-19（补测实录）：#2 分档实跑三档——默认档三节老签名均 `SKIP`、常驻五类零发现；`-Legacy` 报告档；`wdc clean-legacy -Fix -Legacy` 手动等价入口零发现 exit 0。运行锁分支补测：同一 pwsh 进程持 `Global\WdcBootstrap` 互斥体后调 `bootstrap-main.ps1 -NoElevate -SkipValidate`，实测 `code=3` 且输出「已有一次收敛在跑」，`wdc.ps1` 的 `exit 3` 透传经代码复核一致；`wdc sync` 端到端锁分支仍**未跑**——`bootstrap.ps1` 的 pwsh 宿主升级探测腿会触发 `winget upgrade -e --id Microsoft.PowerShell`（`winget-upgrade-with-id-performs-upgrade` 教训：带 --id 是真升级），不为测试代跑。MSI 形态分支本机为 MSIX 无法复现；其余机器（ASUS）的 `-Legacy` 零发现待各自会话核实。
