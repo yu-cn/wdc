@@ -80,15 +80,18 @@ jobs:
           }
           Write-Host "verify 异常中断（无汇总行，退出码 $code）"; exit 1
       # W-B2 快照覆盖腿（v1-program）：fresh 机器首跑 bootstrap 必须已落 pre-install 快照（exit-mechanism/工单01），
-      # manifest status=ok 且 15 keyPath 全在——exit 还原基准的存在性断言
+      # manifest status=ok 且声明文件全部唯一 keyPath 在快照里——exit 还原基准的存在性断言
       - name: pre-install 快照断言
         shell: pwsh
         run: |
           $m = Get-Content "$env:LOCALAPPDATA\wdc\pre-install\manifest.json" -Raw | ConvertFrom-Json
           if ($m.status -ne 'ok') { Write-Host "快照 status=$($m.status)"; exit 1 }
           $n = @($m.keys.PSObject.Properties).Count
-          if ($n -ne 15) { Write-Host "快照 keyPath 数=$n（预期 15）"; exit 1 }
-          Write-Host "快照腿通过：status=ok，$n keyPath 已导出"
+          # 与 common.ps1 的 Export-WdcPreInstallSnapshot 同款 keyPath 提取，运行时算唯一数——不再硬编码 15
+          $expected = @(Select-String -Path "$env:RUNNER_TEMP\wdc\configs\base-windows.winget" -Pattern 'keyPath:\s*(.+)$' |
+              ForEach-Object { $_.Matches[0].Groups[1].Value.Trim() } | Select-Object -Unique).Count
+          if ($expected -eq 0 -or $n -ne $expected) { Write-Host "快照 keyPath 数=$n（按声明文件应为 $expected）"; exit 1 }
+          Write-Host "快照腿通过：status=ok，$n keyPath 已导出（与声明文件唯一 keyPath 数一致）"
       # W-B2 clean-legacy 零发现腿（v1-program 工单02）：全新 runner 上签名清扫必须零发现——
       # 有发现=新机制退役忘登清单（防回归腿）
       - name: clean-legacy 零发现断言
