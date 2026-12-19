@@ -20,6 +20,7 @@
 - **快速路径判定单一来源**（`onboarding-simplification/工单05`）：`wdc plan` 投影与 `wdc sync` 实跑共读 `Get-WdcSyncPlan`，不再各判一遍；`plan -Full` 如实投影强制全量，`sync` 走全量时打印原因
 - `clean-legacy` 的状态目录已知物白名单改共读 `scripts/lib/state-registry.ps1`（新状态文件先改一张清单）；`fresh-machine.yml` 的 pre-install 快照断言不再硬编码 15 个 keyPath，改为从声明文件运行时算唯一数
 - `docs/agents/` 三份技能契约清尾（`onboarding-simplification/工单04`）：删零实例的 Wayfinding / 多上下文 / 「事件溯源订单」模板段，`domain.md` 收窄到单一上下文并纳入现行事实入口，五标签词表补注 `done` / `wontfix` 终态口径
+- 续批清尾（`onboarding-simplification/工单07`）：README 常用命令表补齐 12 个 wdc 子命令（`audit` / `upgrade-git` / `version`）、`docs/upgrade-v1.md` 的 `wdc exit` 速览补 `-WithWsl`、`GLOSSARY.md`「双边最优化」词条补 cli-parity UX 约定层第三项；上游账本 / git-free-quickstart / pwsh-startup / v1-comparison / 坑档 / 两张归档票各加「已不现行 / 现状」注记与史档阅读总注，正文与验收框零删改。本批未改模板与声明面，存量机无需重渲染
 - **存量机影响**：`dotfiles/windows/pwsh-profile.ps1` 的注释有变——下次 `wdc sync` 重渲染一次（纯文本更新免 `.bak`），重渲染前 `wdc verify` 该落点断言会 FAIL；`configs/cli-tools.winget` 头注释变更不影响声明语义，机器状态与工具清单零改动
 
 ### Fixed
