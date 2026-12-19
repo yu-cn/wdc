@@ -40,7 +40,7 @@ WDC 全链已源不可知（WT 裸 `pwsh.exe` / 入口层候选含 WindowsApps �
 
 - `wdc plan`——更新/回归前的干跑预演（漂移积累越久，单次回归覆盖面越大，先看一眼）
 - `wdc clean-legacy [-Fix]`——版本残留签名清扫
-- `wdc exit [-KeepTools] [-Yes]`——完整退出（[ADR-0010](adr/0010-wdc-exit.md)：声明面全退、数据面不动）
+- `wdc exit [-KeepTools] [-Yes] [-WithWsl]`——完整退出（[ADR-0010](adr/0010-wdc-exit.md)：声明面全退、数据面不动）；`-WithWsl` 加做 WSL 平台层还原（`.wslconfig` 还原 + wsl.conf 声明键保护摘除，发行版内环境只指路）
 
 ## fork 用户
 

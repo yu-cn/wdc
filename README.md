@@ -96,10 +96,13 @@ gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash 统一�
 
 | 命令 | 用途 |
 | --- | --- |
-| `wdc` | 只读快照（裸命令默认，秒级）：远端差距 / dotfiles 漂移 / 身份与 WSL / 最近 bootstrap；`-Json` 单行机器可读出口 |
+| `wdc` / `wdc status` | 只读快照（裸命令默认，秒级）：远端差距 / dotfiles 漂移 / 身份与 WSL / 最近 bootstrap；`-Json` 单行机器可读出口 |
 | `wdc plan` | 干跑预演（只读零变更）：重跑 wdc sync 会做什么——会不会弹 UAC、走全量还是快速路径；更新/回归前的推荐步骤（ADR-0009） |
 | `wdc sync` | 手动更新/回归入口（fetch → pull → bootstrap → verify -Quick 收尾；会请求一次 UAC；ADR-0009）。已收敛且声明未变（收敛账本=HEAD、工作区干净）走快速路径跳过 bootstrap，秒级完成；账本缺失/损坏或有新 pull 一律回退全量（宁可慢不可假绿），`-Full` 强制全量 |
 | `wdc verify [-Full]` / `wdc triage` / `wdc log` / `wdc help` | 机器断言（默认 -Quick）/ dotfiles 落点漂移分流 / 最近日志尾部 / 帮助与版本（子命令后接 `-h` 出该命令详解；Tab 补全词表解析自脚本单一来源） |
+| `wdc audit` | winget 清单准入对账（只读恒 exit 0）：已声明未装 / 自装未声明，只报不裁（ADR-0003 通用核心判据） |
+| `wdc upgrade-git` | Git for Windows 升级专用通道（坑14：agent 会话宿主即 Git Bash，安装器 in-use 检查必拦——计划任务脱离会话进程树） |
+| `wdc version` | 版本（git describe）；`-v`/`--version` 同义 |
 | `wdc clean-legacy [-Fix]` | 版本残留清扫（按签名不按版本号；默认报告恒 exit 0，`-Fix` 只清安全项——fragments/vp/死计划任务） |
 | `wdc exit [-KeepTools] [-Yes] [-WithWsl]` | 退出 WDC（[ADR-0010](docs/adr/0010-wdc-exit.md)）：默认完整退出——声明面全退、数据面不动，pre-install 快照优先还原；`-KeepTools` 只退状态；`-WithWsl` 加做 WSL 平台层还原（`.wslconfig` 还原 + wsl.conf 声明键保护摘除；发行版内环境只指路）；非交互无 `-Yes` 自动预演 |
 | `pwsh bootstrap.ps1` | 完整收敛（更新/回归的显式重跑入口） |
