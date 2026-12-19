@@ -37,4 +37,5 @@ Type: task
 ## Comments
 
 - 2026-12-19（会话开票）：依据 `onboarding-simplification` 考古报告 §4 口径漂移清单的剩余项与 `wdc-archive-governance-trap`（档案型治理：真相在修订/根治标注）的口径；本票是续批，不新立决策。
-- 2026-12-19（实施会话收口）：`a07e8aa`（README 12 命令 / upgrade-v1 -WithWsl / GLOSSARY 第三项）、`ec6156a`（5 处史档注记 + 坑档总注 + 工单43 重复段清理）落地；史档正文零删改经 `git diff --numstat` 复核（删行仅工单43 的 3 行重复段）。本机 `pwsh scripts/install-dotfiles.ps1` 局部重渲染：仅 `Microsoft.PowerShell_profile.ps1` 判 `template-update` 直接覆盖、无 `.bak`，其余落点全幂等跳过；`wdc status -Json` 漂移归零、`wdc verify -Quick` 全绿。未实测项：其他机器（ASUS）的落点重渲染仍待各自 `wdc sync`（ADR-0009 漂移合法，不代跑）；`wdc sync` 锁占用分支、MSI 形态分支、发版前 full-loop 全环腿仍属既有未实测项。
+- 2026-12-19（实施会话收口）：`958f50e`（README 12 命令 / upgrade-v1 -WithWsl / GLOSSARY 第三项）、`99dc64b`（5 处史档注记 + 坑档总注 + 工单43 重复段清理）落地；史档正文零删改经 `git diff --numstat` 复核（删行仅工单43 的 3 行重复段）。本机 `pwsh scripts/install-dotfiles.ps1` 局部重渲染：仅 `Microsoft.PowerShell_profile.ps1` 判 `template-update` 直接覆盖、无 `.bak`，其余落点全幂等跳过；`wdc status -Json` 漂移归零、`wdc verify -Quick` 全绿。未实测项：其他机器（ASUS）的落点重渲染仍待各自 `wdc sync`（ADR-0009 漂移合法，不代跑）；`wdc sync` 锁占用分支、MSI 形态分支、发版前 full-loop 全环腿仍属既有未实测项。
+- 2026-12-19（锚点订正）：本票与 spec 中三笔哈希随「未推送本地提交重放到 `32adad6` 之上」更新（原哈希未进入过远端，不构成已推送历史回改）；merge commit 仍为 0。
