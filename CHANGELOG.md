@@ -16,6 +16,7 @@
 - **状态面登记表** `docs/machine-state.md` 与 `validate.ps1` 两道新断言（`onboarding-simplification/工单05`）：命令面 3 处解析姿势的词表一致性、状态面清单↔文档双向一致性——新增状态文件或改命令表忘同步，提交时即红；`validate.ps1` 节号重排为 1/8–8/8，仓内路径引用扫描拆到 `scripts/lib/repo-ref-guard.ps1`
 - **`wdc clean-legacy -Legacy` 老签名档**（`onboarding-simplification/工单06` 裁定 #2，[ADR-0007 修订标注二](docs/adr/0007-removal-list-converge-only.md)）：WT fragments / vp 退役残留 / Cascadia per-user 字体三类 2026-10 退役机制的存量机残留，按显式开关纳入扫描与 `-Fix` 处置；默认只扫常驻五类，签名一条未删，外部 fork 旧机仍有清扫入口
 - **`.scratch/ARCHIVE.md` 档案索引**（`onboarding-simplification/工单06` 裁定 #1）：21 个特性域一览、活文档与史档分界、按 `<feature>/工单NN` 找票的路径，以及「不搬迁归档票」的跨仓规范理由；README 与现行事实入口加指针
+- **`validate.ps1` 现行事实入口一致性断言**：新增第 8/9 节，核对 [`docs/state-of-the-union.md`](docs/state-of-the-union.md) 的 3 域 / 7 阶段 / 12 命令 / 11 份 ADR 与实现一致，并检查 11 份 ADR 的「现行摘要」头齐备——唯一入口不再只靠人脑守；节号重排为 1/9–9/9
 
 ### Changed
 - `wdc clean-legacy` 默认报告面由 8 类收窄为常驻 5 类（符号链接残形 / uv 双装遮蔽 / 死计划任务 / 状态目录陈旧物 / LDC 孤儿 backup），`-Fix` 默认只清 SafeToFix 中的死任务；**完整退出不打折**——`wdc exit` T2 自动改调 `clean-legacy -Fix -Legacy`，手动等价入口 `wdc clean-legacy -Fix -Legacy`。**存量机影响**：默认报告少 3 类空转扫描、`-Fix` 不再自动清 fragments/vp；需要手动清走 `-Legacy` 档，完整退出行为不变；模板与声明面零改动，无需重渲染。`docs/cli-parity.md` 契约行（`-Fix` 清理 SafeToFix 项）仍成立，同源拷贝无需同步
