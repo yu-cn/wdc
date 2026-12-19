@@ -17,3 +17,4 @@
 ## Comments
 
 - 2026-12-19（会话开票）：依据架构考古报告 P2 与 `.scratch/legacy-debt/spec.md` 的边界口径；本票是唯一留在 frontier 的待裁定项，不参与实施会话的收口归档。
+- 2026-12-19（事实补注，不代主人定夺）：LDC 侧接手成本评估落地批（`ldc eaa34a8`，WDC 同源同步 `32adad6`）已随 LDC ADR-0026 退役 ldc 的收敛账本快速路径、ADR-0028 定义 apt 只卸 root 记账包，`docs/cli-parity.md` 的 sync/exit 行按各自表述更新；本票 #3（命令面职责收敛）与 #4（同源拷贝治理）的跨仓前提因此有变化，供裁定时参考。WDC 侧命令面与快速路径未变，现行口径见 `docs/state-of-the-union.md`。本票维持 `ready-for-human`。

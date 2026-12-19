@@ -48,6 +48,7 @@
 | [0011](adr/0011-windows-utf8-declared.md) | 用户级 `PYTHONUTF8=1` + profile 自设 UTF-8，系统 ACP 936 不动 | 0 |
 
 跨仓引用一律带仓别：`[LDC ADR-0015](https://github.com/yu-cn/ldc/blob/main/docs/adr/0015-copy-render-not-symlink.md)`（渲染拷贝）、LDC ADR-0007（委托契约）、LDC ADR-0021（wsl.conf 收编）、LDC ADR-0024（`ldc exit`）。**WDC 的 `docs/adr/0007` 与 LDC 的 ADR-0007 同号不同物。**
+> 2026-12-19 跨仓同步（`32adad6`）：`docs/cli-parity.md` 的 sync / exit 行现另引 LDC ADR-0026（ldc 的收敛账本快速路径已退役、sync 恒全量）与 ADR-0028（ldc 的 apt 面只卸 root 阶段记账里的包）。**这两项是 LDC 侧的自述，不改 WDC 命令面**——WDC 仍走 `dev-env/工单42` 的收敛账本快速路径、`wdc exit` 仍按 pre-install 快照优先还原；表格里左右两列按各自表述读，勿横向套用。
 
 ## 四、治理面
 
