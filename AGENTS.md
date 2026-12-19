@@ -1,5 +1,9 @@
 # Agent 技能
 
+## 现行事实入口
+
+[`docs/state-of-the-union.md`](docs/state-of-the-union.md) 是「现在是什么」的唯一入口（现行声明面 / 阶段 / 命令 / 状态面 / ADR 现状 / 双仓边界）；ADR 与 `.scratch/` 是历史档案，遇冲突以该文 + 现行代码为准。在任何机器上驱动 WDC 工作前先读它。
+
 ## 工单跟踪（issue tracker）
 
 工单以本地 markdown 文件记录在本仓库 `.scratch/<feature>/` 下。见 `docs/agents/issue-tracker.md`。

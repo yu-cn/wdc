@@ -1,4 +1,6 @@
 # Windows 语言环境的 UTF-8 声明化——不改系统代码页
+> **现行摘要**（2026-12-19 补，导航用，不构成立场变更）：`Status: current` · 用户级 PYTHONUTF8=1 + pwsh profile 自设 UTF-8，系统代码页 936 不动 · 修订标注 无。
+> 本文正文记立项时的立场与取舍，已失效表述由修订标注回写；[现行事实入口](../state-of-the-union.md) 是「现在是什么」的唯一入口。
 
 2026-12-12 主人问「本机 Windows 下的语言环境适配（PowerShell、Python 的 UTF-8 问题）是否得到比较好的解决」。事实自查结论：机器持久层并未解决，只在两处被兜住——① WDC 自己的入口脚本一律自设 UTF-8 控制台编码（`validate.ps1`、`bootstrap.ps1`、`scripts/wdc.ps1` 等）；② 当前 agent 会话由 ZCode 宿主注入 `PYTHONUTF8=1` / `PYTHONIOENCODING=utf-8`（用户级与系统级环境变量全空，非机器配置）。本机 `ACP`/`OEMCP` 仍为 936、`chcp` 936、系统 locale `zh-CN`；pwsh 7.7.1 的 `[Console]::OutputEncoding` 为 `gb2312`，PS 5.1 的 `$OutputEncoding` 为 `us-ascii`，pwsh profile 里零编码设置。实测两个未覆盖面：交互式 pwsh 捕获 Python 的 UTF-8 中文 stdout 得 `涓鏂囨祴璇`（**字符串数据损坏**，非仅显示问题，v070-parity 工单01 已识别过同族捕获根因）；去掉会话注入变量后 Python 打印 `€`/emoji 直接 `UnicodeEncodeError`、`locale.getpreferredencoding()` 回落 `cp936`。主人定夺「按你建议来，尽量根治」。
 
