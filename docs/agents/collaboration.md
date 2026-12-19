@@ -12,13 +12,14 @@
 - **长操作要有心跳**：轮询/后台任务以 30–45 秒级可见进度汇报，勿长时间静默。
 - **产出物不写本地真实路径**（2026-11-22 主人指示）：工单/文档/脚本一律占位形态——`%USERPROFILE%`、`%LOCALAPPDATA%`、`~`、`<repo>`；日志取证引用同样占位化（保含义不保字面）。真实路径只活在运行时输出与 `logs/`（不入仓）；脚本需要本机路径时运行时解析（`$env:`/`$PSScriptRoot`），不写字面量。
 - **文档语言**：散文中文；标识符与既定格式保持英文（Status 标签词表、工单行格式如 `Status:`/`Blocked by:`、文件名、命令、代码）。
+- **工单引用全限定**（2026-12-19，onboarding-simplification 工单03）：`.scratch/` 按特性分目录、编号各自从 01 起，裸 `工单NN` 跨 19 个特性域天然歧义（「工单07」在 cli-ux-batch / v1-program / legacy-debt / architecture-deepening 各有所指）。代码注释、活文档、commit 正文一律写 `<feature>/工单NN`，跨仓写 `wdc <feature>/工单NN` 或 `ldc 工单NN`；**判不准归属就保留裸号不猜**（错标比裸号更有害）。`CHANGELOG.md` 按 changelog-standard「引用工单写工单NN」的既定格式、ADR 正文与 `.scratch/` 归档票属史档，不回填。
 
 ## 已知坑（真机实录）
 
 1. **wsl.exe 在提权上下文 + PS 管道捕获输出会挂死**（可致 WSL 服务楔死，解法=重启电脑）——根除姿势（工单30，吸收自上游 WindowsDeveloperConfig：其两条流程全程提权运行，含提权下发行版内执行）：安装类命令 `Start-Process` 新控制台、绝不捕获；查询/发行版内执行走临时文件重定向 + 关 stdin + 硬超时杀；只看退出码（输出文本随系统语言变）。仓库内一律经 `scripts/lib/common.ps1` 的 `Wait-WdcProcess`/`Invoke-WslBounded` 调用，勿再写 `& wsl.exe ... 2>&1`。`bootstrap.ps1 -NoElevate` 保留为显式逃生通道。
 2. **Git Bash 里调 wsl.exe 传 `/mnt/...` 参数会被 MSYS 路径转换改写**（报 No such file or directory / 127）——加 `MSYS_NO_PATHCONV=1` 前缀。
 3. **控制台乱码分「显示」与「数据」两种**（GBK 代码页，[ADR-0011](../adr/0011-windows-utf8-declared.md)）：ACP=936 的中文机器上 pwsh 默认按 `gb2312` 解码子进程 stdout——① 纯显示乱码（中文提示在 GBK 窗口花屏）不影响执行与判断；② **跨进程捕获是字符串数据损坏**（Python 等 UTF-8 产物被按 GBK 解成 `涓鏂囨祴璇`，后续比较/写盘全错，v070-parity 工单01实录过捕获根因）。根治面（ADR-0011）：pwsh profile 模板自设 UTF-8 控制台编码覆盖交互式会话、用户级 `PYTHONUTF8=1` 覆盖任意终端的 Python 默认编码；仓库各脚本入口自设 UTF-8 的纪律不变（`-NoProfile` 面独立），系统 ACP 刻意不动。已知取舍：少数按 GBK 输出的原生程序中文在 UTF-8 解码下可能花屏。
-4. **winget 退出码语义**：validate 的 1 = 仅警告（良性），负 HRESULT 才是错；`configure test` 漂移判定看「未处于」计数 + 退出码。
+4. **winget 退出码语义**：validate 的 1 = 仅警告（良性），负 HRESULT 才是错；`configure test` 漂移判定**只看退出码**（0=在声明状态 / 1=有漂移 / 15=配置单元评估失败，其余按官方码表十六进制对照）——输出文本随系统语言变，按中文文案「未处于」计数在非中文系统恒为 0（legacy-debt 工单10 已改，见 `scripts/verify-machine.ps1` 的 `Test-WdcDomainInState`）。
 5. **`git config --global/--file/--local` 按设计不展开 include**（需 `--includes`），只有全栈查询默认展开——用带作用域查询探测「include 是否生效」会假阴性。
 6. **机器侧工具/生成器直改落点（旧「写穿」面，LDC ADR-0015 后仓库不受污染）**：渲染拷贝模型（2026-10-26 落地）下 WT 设置 UI、VSCode、gh auth setup-git、VS 动态 profile 生成器等直改的都是落点渲染物，仓库模板不再可能被写穿——符号链接时代的事故类（工单14/17/24、坑14 注记）与「dotfiles 与 HEAD 一致（防写穿）」断言一并退役。落点 ≠ 模板即「落点漂移」：verify/status 逐项内容比对抓取（单一来源 `Test-DotfileInSync`），处置走 `wdc triage`——吸收=落点回写模板（显式 pathspec commit）/ 还原=自模板重渲染（丢弃机器改动，不可逆），判据 ADR-0003。**主人纠正实录仍适用（2026-10-25）**：动态生成器（VS 2022 Developer 终端对、pwsh source 标注）每次启动重写落点——强制还原=打地鼠且违背「自留地不碰」，必须吸收进模板静态声明（WT 按 source 去重，声明后写穿消失）；**模板跟随机器真相，绝不反向还原**。改模板不再即时生效——须重跑 bootstrap（或 wdc sync）重渲染；改落点的持久偏好走 triage 吸收或自留地。红线「禁 git add -A」不变。历史档案：模板对齐 WT 序列化规范格式（commit 5cb1811）的教训随写穿面一起退役——仓库文件不再被工具整文件重写。
 7. **同 ID 多版本并存的 winget 卸载会匹配歧义**（0x8A150014）——`Remove-WingetPackage` 已按逐版本显式卸载处理。补注（2026-10-21，官方码表核实）：0x8A150014 实为 NO_APPLICATIONS_FOUND「找不到包」，匹配歧义对应 0x8A150016 MULTIPLE_APPLICATIONS_FOUND；当日另实证——配置单元引用已从 winget 目录除名的包（Microsoft.CascadiaCode，manifest 404）即报 0x8A150014，处置见 `.scratch/cascadia-font-source/`。

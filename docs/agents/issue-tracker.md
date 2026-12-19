@@ -19,13 +19,4 @@
 
 读所指路径的文件。用户通常会直接给出路径或工单号。
 
-## Wayfinding 操作（`/wayfinder` 用）
-
-**map（地图）** 是一个文件，每张工单一个 **child** 文件。
-
-- **Map**：`.scratch/<effort>/map.md`（Notes / Decisions-so-far / Fog 主体）。
-- **Child ticket**：`.scratch/<effort>/issues/NN-<slug>.md`，从 `01` 起编号，正文写问题。`Type:` 行记录工单类型（`research`/`prototype`/`grilling`/`task`）；`Status:` 行记录 `claimed`/`resolved`。
-- **Blocking**：工单顶部一行 `Blocked by: NN, NN`。所列工单全部 `resolved` 后解除阻塞。
-- **Frontier**：扫描 `.scratch/<effort>/issues/` 中开放、未阻塞、未认领的工单，编号最小者优先。
-- **Claim（认领）**：动手前先置 `Status: claimed` 并保存。
-- **Resolve（解决）**：在 `## Answer` 标题下追加答案、置 `Status: resolved`，然后向 map 的 Decisions-so-far 追加上下文指针（gist + 链接）。
+票面 `Status:` 行与 `**Status:**` 两种写法均既存（归档票以 `done` / `wontfix` 为终态），新票沿用同批格式即可。
