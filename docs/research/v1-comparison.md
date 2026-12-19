@@ -2,7 +2,7 @@
 
 > 2026-11-21，v1-program Phase 1 产物（纲领见 `.scratch/v1-program/spec.md`）。基线取证：`.scratch/inventory-LETH-20261121.md`。原则：参照上游不盲从（ADR-0001；2026-11-07 封卷——无跟随义务，按需一次性吸收实践）。
 
-> **史档（2026-12-19 补注，onboarding-simplification/工单07）**：本文是 2026-11-21 v1-program Phase 1 的三方对照快照；表内「吸收中（W-A）」「纲领已批」等为当日进度，W-A / W-B 各项已随 v1.0.0（2026-11-22）落地，正典见 [CHANGELOG.md](../CHANGELOG.md) 与 `docs/adr/`。对照结论与候选表保留史料价值，进度状态不作现行依据。
+> **史档（2026-12-19 补注，onboarding-simplification/工单07）**：本文是 2026-11-21 v1-program Phase 1 的三方对照快照；表内「吸收中（W-A）」「纲领已批」等为当日进度，W-A / W-B 各项已随 v1.0.0（2026-11-22）落地，正典见 [CHANGELOG.md](../../CHANGELOG.md) 与 `docs/adr/`。对照结论与候选表保留史料价值，进度状态不作现行依据。
 
 ## 一、本机（LETH）基线快照（Phase 0 实测 2026-11-21）
 
