@@ -5,7 +5,7 @@
 #           无快照（存量机）降级 docs/undo-table.md 的 Windows 默认值并在输出明示。
 # 安全：默认交互确认（打印全计划后问）；-Yes 免确认（CI/脚本）；stdin 重定向（非交互）且无 -Yes
 #       = 只打印计划零变更（预演）。T2 需提权（HKLM/机器级包）——确认后自重启提权子回合（bootstrap 同款）。
-# 红线：机器自留地不碰（ADR-0003）；语言数据面不动（mise/uv 的 runtime/venvs/cache——工单03 定夺 A；
+# 红线：机器自留地不碰（ADR-0003）；语言数据面不动（mise/uv 的 runtime/venvs/cache——exit-mechanism/工单03 定夺 A；
 #       mise/uv 本体是声明包、随声明面卸载）；除名≠卸载（Chrome 等已除名软件不在退出面）；
 #       `~/.gitidentity` 不删（机器数据）；仓库 clone 本身不删（自行处置）。
 [CmdletBinding()]
@@ -78,7 +78,7 @@ $undoFallback = @{
 }
 
 # ---------------------------------------------------------------------------
-# pre-install 快照读取（工单01 产物）
+# pre-install 快照读取（exit-mechanism/工单01 产物）
 # ---------------------------------------------------------------------------
 function Get-ExitSnapshot {
     $dir = Join-Path $env:LOCALAPPDATA 'wdc\pre-install'

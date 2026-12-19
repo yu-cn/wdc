@@ -5,7 +5,7 @@ Type: task
 
 ## 背景
 
-2026-11-14 LETH：wdc sync 收敛完成后 VSCode 设置 UI 重写落点，`window.autoDetectColorScheme` 键值未变、位置从 73 行移到文件尾——字节判定报 drift。吸收/还原两路均打地鼠（详见 [spec.md](../spec.md)），主人拍板改语义比对。
+2026-11-14 LETH：wdc sync 收敛完成后 VSCode 设置 UI 重写落点，`window.autoDetectColorScheme` 键值未变、位置从 73 行移到文件尾——字节判定报 drift。吸收/还原两路均打地鼠（详见 [spec.md](../../spec.md)），主人拍板改语义比对。
 
 ## 验收清单
 

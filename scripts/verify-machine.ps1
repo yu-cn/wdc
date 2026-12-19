@@ -1,5 +1,5 @@
 #Requires -Version 7
-# verify-machine.ps1 — 机器状态断言（工单 10 验收清单的可执行版）
+# verify-machine.ps1 — 机器状态断言（dev-env/工单10 验收清单的可执行版）
 # 只读验证本机是否与声明完全一致；任何一项 FAIL 即退出码 1。跑一遍约 2-4 分钟（含三域漂移检查）。
 # 用法：pwsh scripts/verify-machine.ps1          （VM 验收 / 大改后 / 心里没底时）
 #       pwsh scripts/verify-machine.ps1 -Quick   （跳过 winget 漂移检查，秒级）
@@ -23,7 +23,7 @@ function Assert {
 
 function Test-WdcDomainInState {
     # 单域漂移检查，只看退出码（legacy-debt 工单10）：winget configure test 实测（v1.29）0=在声明状态、
-    # 1=有漂移、15=配置单元评估失败（未提权会话评估部分 HKLM/机器级单元会落此，工单01）；其余多为 HRESULT
+    # 1=有漂移、15=配置单元评估失败（未提权会话评估部分 HKLM/机器级单元会落此，verify-drift-elevation/工单01）；其余多为 HRESULT
     # 形态的负数，十六进制才对照得上官方错误码表。输出文本随系统语言变——此前按中文文案「未处于」计数，
     # 在非中文系统上恒为 0：纯冗余且误导（仓内别处早已强调「只看退出码」）
     param([Parameter(Mandatory)][string]$DomainFile, [Parameter(Mandatory)][string]$Label)
@@ -50,7 +50,7 @@ foreach ($m in (Get-DotfilesMap)) {
     $target = $m.Target
     Assert $m.Name { (Test-DotfileInSync -Source $src -Target $target) -eq 'ok' } "落点缺失或与模板不一致——重跑 bootstrap 渲染（幂等）；机器侧直改的取舍走 wdc triage（逐文件 吸收/还原）"
 }
-# 钩子接线断言（工单23）：collaboration 承诺 pre-commit 把关；接线由 bootstrap Stage 6 幂等保证
+# 钩子接线断言（dev-env/工单23）：collaboration 承诺 pre-commit 把关；接线由 bootstrap Stage 7/7 幂等保证
 Assert 'pre-commit 钩子已接线' { (git -C $repo config core.hooksPath) -eq '.githooks' } 'git config core.hooksPath .githooks（repo-local；下次 bootstrap 会自动接上）'
 # 续跑任务断言（GLOSSARY「续跑任务」）：任务只在「请求过重启」时登记、任何 bootstrap 启动即清除——
 # 存续即说明有一次重启后的收敛没跑完（效果级断言，坑11：断言效果不断言中间产物）
@@ -86,7 +86,7 @@ Assert 'Python UTF-8 模式声明（PYTHONUTF8=1）' {
     [Environment]::GetEnvironmentVariable('PYTHONUTF8', 'User') -eq '1'
 } '重跑 bootstrap（Stage 4 install-languages 幂等写用户级变量）；已运行的进程树不回溯，新开终端生效'
 
-# WSL 默认用户自动探测（Get-WslDefaultUser；硬编码用户名会误伤默认用户名不同的机器，工单12族）
+# WSL 默认用户自动探测（Get-WslDefaultUser；硬编码用户名会误伤默认用户名不同的机器，dev-env/工单12族）
 $wslUser = Get-WslDefaultUser
 Write-Phase '5/6 · WSL 侧（平台配置断言 + LDC 委托）'
 # .wslconfig（ADR-0008 Windows 侧半边）：断「落点 == 自当前机器事实的公式渲染」——断效果；
@@ -109,11 +109,11 @@ if ((Get-WslDistros) -notcontains 'Ubuntu') {
     } '重跑 bootstrap（setup-ubuntu root 阶段保护合并收敛，ADR-0008）'
 }
 # 发行版内 Linux 环境一切（包/语言栈/dotfiles/身份/docker/默认 shell）委托 LDC verify —— 断言面即
-# LDC 单一实现（工单32；wsl.conf/systemd 生效两键已随 ADR-0008/LDC ADR-0021 分面：前者归上方 WDC 断言，
+# LDC 单一实现（dev-env/工单32；wsl.conf/systemd 生效两键已随 ADR-0008/LDC ADR-0021 分面：前者归上方 WDC 断言，
 # 后者 LDC 保留效果断言）；probe.sh 已退役
-# CI 冒烟交界面化（工单02）下发行版内 LDC 本体未安装——其收敛验证归 LDC 容器冒烟，此处降级 SKIP
+# CI 冒烟交界面化（v070-parity/工单02）下发行版内 LDC 本体未安装——其收敛验证归 LDC 容器冒烟，此处降级 SKIP
 if ($env:GITHUB_ACTIONS) {
-    Write-Step 'WSL LDC verify --quick' 'SKIP' 'CI 交界面化——发行版内 LDC 本体未装，收敛验证归 LDC 容器冒烟（工单02）'
+    Write-Step 'WSL LDC verify --quick' 'SKIP' 'CI 交界面化——发行版内 LDC 本体未装，收敛验证归 LDC 容器冒烟（v070-parity/工单02）'
 } else {
     $verifySh = ConvertTo-WslPath (Join-Path $repo 'scripts\wsl\verify-ldc.sh')
     $ldc = Invoke-WslScript -Distro 'Ubuntu' -User $wslUser -Script $verifySh
@@ -124,7 +124,7 @@ if ($env:GITHUB_ACTIONS) {
 Write-Phase '6/6 · 三域漂移'
 if ($Quick) { Write-Step '漂移检查' 'SKIP' '-Quick 模式跳过' }
 else {
-    # 工单01 方案A：未提权会话对含 HKLM/机器级单元的域评估不可靠（评估失败被记为「未处于」，整域假警报）——
+    # verify-drift-elevation/工单01 方案A：未提权会话对含 HKLM/机器级单元的域评估不可靠（评估失败被记为「未处于」，整域假警报）——
     # 相关域降级 SKIP，退出码不因假警报红；提权重跑才计入 FAIL。域的相关性由 Test-WdcDomainNeedsElevation 单一来源声明。
     $unelevated = -not (Test-IsElevated)
     if ($unelevated) { Write-Step '提权状态' 'INFO' '未提权会话对含 HKLM/机器级单元的域评估不可靠——相关域降为 SKIP，提权重跑才计入' }
@@ -132,12 +132,12 @@ else {
     foreach ($d in $domains) {
         $domain = $d
         if ($unelevated -and (Test-WdcDomainNeedsElevation -Domain $domain)) {
-            Write-Step "$domain 漂移" 'SKIP' '含 HKLM/机器级单元——未提权评估不可靠（工单01），提权重跑验证'
+            Write-Step "$domain 漂移" 'SKIP' '含 HKLM/机器级单元——未提权评估不可靠（verify-drift-elevation/工单01），提权重跑验证'
             continue
         }
         Assert "$domain 漂移=0" {
             Test-WdcDomainInState -DomainFile (Join-Path $repo "configs\$domain.winget") -Label "$domain 漂移"
-        } '见上方 INFO 行的退出码判读——未提权会话对 HKLM/机器级域评估不可靠（工单01），提权重跑才计入；真漂移用 winget configure 应用收敛'
+        } '见上方 INFO 行的退出码判读——未提权会话对 HKLM/机器级域评估不可靠（verify-drift-elevation/工单01），提权重跑才计入；真漂移用 winget configure 应用收敛'
     }
 }
 

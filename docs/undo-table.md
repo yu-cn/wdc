@@ -1,8 +1,8 @@
 # undo 表——退出与手工撤销对照
 
-> [exit-mechanism 工单01](../.scratch/exit-mechanism/issues/01-presnapshot-undo-table.md) 的文档半边。对照上游 microsoft/WindowsDeveloperConfig 的「每项设置文档化 how to undo」做法。
+> [exit-mechanism 工单01](../.scratch/exit-mechanism/issues/done/01-presnapshot-undo-table.md) 的文档半边。对照上游 microsoft/WindowsDeveloperConfig 的「每项设置文档化 how to undo」做法。
 >
-> **还原基准优先级**：pre-install 快照（bootstrap 首次 apply 前导出，工单01 代码半边）> 本表 Windows 默认值。存量机（快照机制落地前已收敛）没有快照，只能按本表恢复到 **Windows 默认值而非你的原始值**——`wdc exit`（工单03）会明示这一降级。
+> **还原基准优先级**：pre-install 快照（bootstrap 首次 apply 前导出，exit-mechanism/工单01 代码半边）> 本表 Windows 默认值。存量机（快照机制落地前已收敛）没有快照，只能按本表恢复到 **Windows 默认值而非你的原始值**——`wdc exit`（exit-mechanism/工单03）会明示这一降级。
 
 ## 注册表 opinion（base-windows 域，27 项）
 

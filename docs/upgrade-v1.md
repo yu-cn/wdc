@@ -14,10 +14,10 @@ fetch → `pull --ff-only` → 全量 bootstrap → verify。本地领先/分叉
 
 | 变化 | 对存量机的效果 |
 |---|---|
-| WT 模板 commandline 改裸 `pwsh.exe`（工单05，MSI→MSIX 时代适配） | 落点重渲染一次；MSI 旧机 / MSIX 新机同一模板通吃 |
-| Chrome 除名声明面（[ADR-0003 修订标注](adr/0003-universal-core-only.md)，工单02） | **不卸载**——Chrome 原样保留，转为机器自留地自管（以后自己更新） |
-| VSCode 全让位原生设置同步（ADR-0003 修订标注二，工单03） | settings/keybindings 落点出管理面、文件原样留在原地；扩展不再自动安装/更新 |
-| pre-install 快照机制上线（工单01） | 存量机自动落「快照缺席」标记——将来 `wdc exit` 的注册表还原按 [undo 表](undo-table.md) 恢复 Windows 默认值并明示 |
+| WT 模板 commandline 改裸 `pwsh.exe`（v1-program/工单05，MSI→MSIX 时代适配） | 落点重渲染一次；MSI 旧机 / MSIX 新机同一模板通吃 |
+| Chrome 除名声明面（[ADR-0003 修订标注](adr/0003-universal-core-only.md)，v1-program/工单02） | **不卸载**——Chrome 原样保留，转为机器自留地自管（以后自己更新） |
+| VSCode 全让位原生设置同步（ADR-0003 修订标注二，v1-program/工单03） | settings/keybindings 落点出管理面、文件原样留在原地；扩展不再自动安装/更新 |
+| pre-install 快照机制上线（exit-mechanism/工单01） | 存量机自动落「快照缺席」标记——将来 `wdc exit` 的注册表还原按 [undo 表](undo-table.md) 恢复 Windows 默认值并明示 |
 | 定位叙事（ADR-0009） | 零行为变更——`wdc sync` 从「日常」改口「手动更新/回归入口」，漂移合法不纠察 |
 
 ## 建议的两件手动事（升级前后皆可）

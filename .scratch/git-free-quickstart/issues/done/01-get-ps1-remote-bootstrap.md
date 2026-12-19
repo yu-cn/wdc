@@ -15,7 +15,7 @@
 
 ## Comments
 
-- 2026-10-25（自主执行会话）：已完成。决策背景与否决项见同目录 [spec.md](../spec.md)。
+- 2026-10-25（自主执行会话）：已完成。决策背景与否决项见同目录 [spec.md](../../spec.md)。
   未做真机端到端试跑（会触发完整 bootstrap 收敛 + UAC，超出无副作用边界）——
   覆盖面 = 5.1 解析 + PSScriptAnalyzer + 逻辑对齐 bootstrap.ps1 既有 winget 段；
   首位真实用户跑通前保留手动三行兜底。姊妹仓库 LDC 侧同日对等实施（get.sh）。

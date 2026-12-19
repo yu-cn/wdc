@@ -9,9 +9,9 @@
 param(
     [switch]$ValidateOnly,
     [switch]$NoElevate,
-    [switch]$SkipValidate,  # 工单02：wdc sync 无更新场景（HEAD==origin/main，CI 已把关），转发给 main 降级 Stage 2
-    [switch]$NoCli,         # 工单07：预设「不装 wdc CLI」（跳过首跑提问）
-    [switch]$Cli            # 工单07：预设「装」（跳过提问；默认即装，此旗标只为免问）
+    [switch]$SkipValidate,  # v070-parity/工单02：wdc sync 无更新场景（HEAD==origin/main，CI 已把关），转发给 main 降级 Stage 2
+    [switch]$NoCli,         # v1-program/工单07：预设「不装 wdc CLI」（跳过首跑提问）
+    [switch]$Cli            # v1-program/工单07：预设「装」（跳过提问；默认即装，此旗标只为免问）
 )
 $ErrorActionPreference = 'Stop'
 try {
@@ -73,7 +73,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
             exit 1
         }
     }
-    # pwsh 在位但可能过期：升级 PS7 的 MSI 会强杀 pwsh 宿主（工单27）——本层是 5.1 宿主，升级安全；
+    # pwsh 在位但可能过期：升级 PS7 的 MSI 会强杀 pwsh 宿主（dev-env/工单27）——本层是 5.1 宿主，升级安全；
     # MSIX 时代（7.7.0 起）同理只在 5.1 宿主升。upgrade 不钉来源：按已装包自身来源解析
     # （winget 源装的 MSIX / msstore 源装的商店版都能匹配）。-ValidateOnly 跳过（保持无副作用承诺）
     if (-not $ValidateOnly) {
@@ -98,7 +98,7 @@ if ($PSVersionTable.PSVersion.Major -lt 7) {
     $env:Path = (Split-Path $pwshExe) + ';' + $env:Path
     Write-Host "[bootstrap] PowerShell 7 就位（$pwshExe），切换运行时继续"
 } else {
-    # pwsh 宿主（wdc sync 常态）：绝不在本宿主内升级 PS7——MSI 会强杀整条链（工单27 runner 实证）；
+    # pwsh 宿主（wdc sync 常态）：绝不在本宿主内升级 PS7——MSI 会强杀整条链（dev-env/工单27 runner 实证）；
     # 只做探测并提示，一次性升级走 5.1 入口。
     # 退出码 0 的判读按安装形态分流（legacy-debt 工单07）：MSI 形态下 winget 跨形态升级被拒却回 0（坑19），
     # 指向 5.1 入口是死路（那条路同样被拒）——直接给 docs/upgrade-v1.md 的手动两步；MSIX 形态沿用原提示

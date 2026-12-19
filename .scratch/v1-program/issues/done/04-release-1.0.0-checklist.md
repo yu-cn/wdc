@@ -11,7 +11,7 @@ Type: task
 - [x] LDC 侧 fresh-container CI 绿（run 44934727486 四腿绿@c58d652，LDC 侧工单04 落章 437f7ce 记载）
 - [x] 文档一致终查：README / GLOSSARY / undo-table / ADR-0003/0009/0010 / cli-parity / docs/research/v1-comparison.md（发布会话终查；LDC 发布前 34e3740 补改的 cli-parity clean-legacy 行由 2026-11-22 收尾批双仓拷回归位）
 - [x] CHANGELOG 收节 v1.0.0（Unreleased → 版本节；compare 链 v0.14.0...v1.0.0，Unreleased 陈旧链一并修正——4e207ce）
-- [x] release notes 按「效果优先」纪律：承诺面置顶（一次性配置+显式更新/回归+完整退出+漂移不纠察）、存量机影响正面回答（**链接 [docs/upgrade-v1.md](../../../docs/upgrade-v1.md) 存量机升级指引**：一条 `wdc sync` + Chrome/VSCode 两让位行为表 + 建议手动两件 + pwsh 7.7 可选迁移）、行为变化进已知事项（Stage 4 瘦身/exit 新命令/clean-legacy 新命令/WT 裸 pwsh）——v1.0.0 release 已发（2026-11-22 02:00 北京时间）
+- [x] release notes 按「效果优先」纪律：承诺面置顶（一次性配置+显式更新/回归+完整退出+漂移不纠察）、存量机影响正面回答（**链接 [docs/upgrade-v1.md](../../../../docs/upgrade-v1.md) 存量机升级指引**：一条 `wdc sync` + Chrome/VSCode 两让位行为表 + 建议手动两件 + pwsh 7.7 可选迁移）、行为变化进已知事项（Stage 4 瘦身/exit 新命令/clean-legacy 新命令/WT 裸 pwsh）——v1.0.0 release 已发（2026-11-22 02:00 北京时间）
 - [x] 双仓版本口径：**v1.0.0 同号同日**（A 案成立：WDC release 02:00 / LDC release 02:22，均北京时间 11-22；LDC 85f3171 姿态对齐批=联动变更成立，dev-standard §5）；tag/release 同会话收口（协作规矩，双仓各自同会话完成）
 
 ## 里程碑加持（「里程碑版本」应有的额外面——2026-11-22 主人定调补充）

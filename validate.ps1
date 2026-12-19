@@ -209,8 +209,8 @@ if ($wslcfgCode -eq 0) {
     $failCount++
 }
 
-# --- 3. bash 脚本静态检查（WSL shellcheck，工单34）---
-# bash -n 只保语法，shellcheck 才抓语义坑（工单32 实录：rev-list 输出 TAB 分隔被按空格切分，bash -n 全绿放行）。
+# --- 3. bash 脚本静态检查（WSL shellcheck，dev-env/工单34）---
+# bash -n 只保语法，shellcheck 才抓语义坑（dev-env/工单32 实录：rev-list 输出 TAB 分隔被按空格切分，bash -n 全绿放行）。
 # 关卡设在 WSL 侧（shellcheck 由 LDC cli-tools.pkg 装进发行版）：无 WSL/Ubuntu（CI runner）或
 # shellcheck 未就位（LDC 接管前的旧机）→ SKIP 不拦；调用走 Invoke-WslBounded（坑①纪律）
 Write-Phase 'Validate 3/3 - bash 脚本静态检查（WSL shellcheck）'

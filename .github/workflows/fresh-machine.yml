@@ -1,8 +1,8 @@
 name: fresh-machine
-# 新机冒烟（工单26）：fresh clone → 5.1 入口 bootstrap。runner 为管理员上下文——提权路径自动满足
-# （不弹 UAC）；WSL 阶段在提权回合真实执行（工单30 全程提权）：runner 无嵌套虚拟化、发行版装不上
+# 新机冒烟（dev-env/工单26）：fresh clone → 5.1 入口 bootstrap。runner 为管理员上下文——提权路径自动满足
+# （不弹 UAC）；WSL 阶段在提权回合真实执行（dev-env/工单30 全程提权）：runner 无嵌套虚拟化、发行版装不上
 # 属预期 BestEffort 降级（黄字手工指引），不打红，判读以日志为准。
-# 手动触发随时可用；工单38 起月度定时常态化（公开仓库 runner 免费）+ 幂等重跑腿
+# 手动触发随时可用；dev-env/工单38 起月度定时常态化（公开仓库 runner 免费）+ 幂等重跑腿
 # （对齐 LDC fresh-container：第二遍除「身份文件」占位提醒外零 [CHANGED] 才放行）。
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
-      # 已知限制（工单26/27 实录 + 2026-10-21 run 39635213895 复盘）：runner 禁 Delivery Optimization，
+      # 已知限制（dev-env/工单26/27 实录 + 2026-10-21 run 39635213895 复盘）：runner 禁 Delivery Optimization，
       # Chrome 单元曾必败（run3-6）——但该次冒烟 Chrome 实际装成功，DO 可用性随镜像波动，判读以工件为准。
       # 该次唯一 FAIL 是 validate 首调源索引抖动（冷源连败两次），已加「重试+source update 修复」两段式吸收，
       # 复跑 39638286258 全绿收官（史称首绿）。真机无源抖动问题。
@@ -27,7 +27,7 @@ jobs:
         run: |
           git clone https://github.com/yu-cn/wdc.git "%RUNNER_TEMP%\wdc"
           powershell -NoProfile -ExecutionPolicy Bypass -File "%RUNNER_TEMP%\wdc\bootstrap.ps1"
-      # 幂等重跑腿（工单38）：重跑一遍完整 bootstrap，断言零变更。排除两类已知「非 bootstrap 非幂等」噪声：
+      # 幂等重跑腿（dev-env/工单38）：重跑一遍完整 bootstrap，断言零变更。排除两类已知「非 bootstrap 非幂等」噪声：
       # ① 「身份文件」占位提醒每轮必报 [CHANGED]（runner 无人填身份）——手工待办提醒不是机器变更；
       # ② WT settings 的漂移重渲染——runner 上 Windows Terminal 首启会自改落点（坑6 动态生成器直改落点类，
       #    run 40352220515 实录：两遍间隔 5 分钟即被写穿，重渲染属预期收敛；其余 6 个 dotfiles 幂等跳过实证）。
@@ -79,7 +79,7 @@ jobs:
             Write-Host 'verify 腿通过：FAIL 仅剩 runner 已知环境噪声（WT settings 写穿——坑6 类，幂等腿同源排除）'; exit 0
           }
           Write-Host "verify 异常中断（无汇总行，退出码 $code）"; exit 1
-      # W-B2 快照覆盖腿（v1-program）：fresh 机器首跑 bootstrap 必须已落 pre-install 快照（工单01），
+      # W-B2 快照覆盖腿（v1-program）：fresh 机器首跑 bootstrap 必须已落 pre-install 快照（exit-mechanism/工单01），
       # manifest status=ok 且 15 keyPath 全在——exit 还原基准的存在性断言
       - name: pre-install 快照断言
         shell: pwsh
@@ -102,7 +102,7 @@ jobs:
           if ($text -notmatch '发现 0 项') { Write-Host 'clean-legacy 有发现——见上'; exit 1 }
       # W-A exit 腿（v1-program / exit-mechanism 工单03，ADR-0010）：装了→退——完整退出后断言机器状态已清。
       # runner 管理员上下文：无 UAC 重启，-Yes 免确认。声明包/注册表/dotfiles 全退；注册表按 runner
-      # 自身的 pre-install 快照逐值还原（工单01 快照在 bootstrap 首跑已落）。除名≠卸载的 Chrome 不在面内。
+      # 自身的 pre-install 快照逐值还原（exit-mechanism/工单01 快照在 bootstrap 首跑已落）。除名≠卸载的 Chrome 不在面内。
       - name: wdc exit 完整退出（声明面全退 + 状态断言）
         shell: pwsh
         run: |

@@ -13,7 +13,7 @@ Type: task
 - 交互式 pwsh 捕获 Python 中文 stdout 得 `涓鏂囨祴璇`——UTF-8 字节被按 GBK 解码，是字符串数据损坏；先设 `[Console]::OutputEncoding = UTF8` 再捕获即正常。
 - WDC 自己的脚本链路是好的（各入口自设 UTF-8，坑3/坑16 纪律），缺口在交互式 shell 与脱离 agent 会话的普通终端；仓库声明面、verify 断言、exit 回收、工单与 ADR 均无此项。
 
-主人定夺「按你建议来，尽量根治」，按 dev-standard §3 先写 [ADR-0011](../../../docs/adr/0011-windows-utf8-declared.md) 再动代码。
+主人定夺「按你建议来，尽量根治」，按 dev-standard §3 先写 [ADR-0011](../../../../docs/adr/0011-windows-utf8-declared.md) 再动代码。
 
 ## 内容
 

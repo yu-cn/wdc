@@ -26,7 +26,7 @@ Windows 机器 ──bootstrap──> WDC ──WSL 平台层（下表四件）
 
 ## 与 LDC 的关系——对等双仓、最小契约、单向委托
 
-- **两个独立项目、无主从**（工单41「双边最优化」+ v1-program 方案 A）：WDC 用 Windows 母语，LDC 用 Linux 母语（Ubuntu/Debian 双发行版 × 双架构），各自完整自闭环——**对齐的是目标，不是实现**。
+- **两个独立项目、无主从**（dev-env/工单41「双边最优化」+ v1-program 方案 A）：WDC 用 Windows 母语，LDC 用 Linux 母语（Ubuntu/Debian 双发行版 × 双架构），各自完整自闭环——**对齐的是目标，不是实现**。
 - **一个发行版只归一个管理器**：WDC 管的 WSL Ubuntu 里 Linux 收敛走委托（`setup-ubuntu.sh` 薄包装 → LDC bootstrap）；LDC 独立管理的机器 WDC 不沾。
 - **契约最小面**：退出码语义 + `LDC_TODO` 机器标记（未知标记透传真问题不静默吞）+ cli-parity UX 约定层。
 - **姿态已对齐**（LDC ADR-0022 镜像 WDC ADR-0009）：双仓同为「一次性配置 + 显式更新/回归」。

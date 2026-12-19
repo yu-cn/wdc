@@ -10,7 +10,7 @@ param(
     [switch]$ValidateOnly,
     [switch]$NoElevate,
     [switch]$ElevatedPass,  # 内部参数：提权子回合标记（由自动串联产生，勿手动使用）
-    [switch]$SkipValidate   # 工单02：调用方已确认 HEAD==origin/main（wdc sync 无更新场景）——CI 已把关同一 commit，Stage 2 降级 SKIP
+    [switch]$SkipValidate   # v070-parity/工单02：调用方已确认 HEAD==origin/main（wdc sync 无更新场景）——CI 已把关同一 commit，Stage 2 降级 SKIP
 )
 $ErrorActionPreference = 'Stop'
 # 控制台统一 UTF-8：修正中文在 GBK 代码页窗口里的乱码（显示问题，不影响执行）
@@ -31,8 +31,8 @@ Get-ChildItem $logDir -Filter '*.log' -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending | Select-Object -Skip 20 |
     Remove-Item -Force -ErrorAction SilentlyContinue
 $logFile = Join-Path $logDir ("bootstrap-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
-# 提权子回合不自建 transcript（工单19）：其输出由父进程的 Tee 包装落盘到 elevated-*.log——
-# transcript 在原生日令交互下会中断（工单19 实录），外层包装进程持有的管道独立存续
+# 提权子回合不自建 transcript（dev-env/工单19）：其输出由父进程的 Tee 包装落盘到 elevated-*.log——
+# transcript 在原生日令交互下会中断（dev-env/工单19 实录），外层包装进程持有的管道独立存续
 if (-not $ElevatedPass) {
     try { Start-Transcript -Path $logFile -ErrorAction SilentlyContinue | Out-Null } catch { }
 }
@@ -63,7 +63,7 @@ $null = Invoke-Stage 'Stage 1/7 - Preflight 预检' {
     if ($elevated) { Write-Step '提权状态' 'OK' '管理员 - 全部阶段可执行' }
     else { Write-Step '提权状态' 'SKIP' '普通用户 - HKLM 注册表与全机安装将受限' }
     Write-Step '工作目录' 'INFO' $PSScriptRoot
-    # 全新机器的 winget configure 默认未启用（工单31）：validate/apply 全线退 -1978335127——
+    # 全新机器的 winget configure 默认未启用（dev-env/工单31）：validate/apply 全线退 -1978335127——
     # Stage 2/3 前幂等启用一次（需 store access；首次可能 E_ABORT，重试即成）。-ValidateOnly 跳过（无副作用承诺）
     if ($elevated -and -not $ValidateOnly) {
         $enabled = $false
@@ -78,9 +78,9 @@ $null = Invoke-Stage 'Stage 1/7 - Preflight 预检' {
     return $true
 }
 
-# 单命令一键收敛（工单16 → 工单30 全程提权重构）：未提权完整模式下弹一次 UAC，
+# 单命令一键收敛（dev-env/工单16 → dev-env/工单30 全程提权重构）：未提权完整模式下弹一次 UAC，
 # 提权子回合一回合跑完全部七阶段（含 WSL——坑①已由调用纪律根除，见 scripts/lib/common.ps1）；
-# 父回合只等待并转发退出码，不再补跑任何阶段。子回合日志经 Tee 落盘（工单19）。
+# 父回合只等待并转发退出码，不再补跑任何阶段。子回合日志经 Tee 落盘（dev-env/工单19）。
 if (-not $elevated -and -not $ValidateOnly -and -not $NoElevate -and -not $ElevatedPass) {
     Write-Phase '提权收敛（管理员子回合·全程七阶段）'
     $childLog = Join-Path $logDir ("elevated-{0}.log" -f (Get-Date -Format 'yyyyMMdd-HHmmss'))
@@ -124,9 +124,9 @@ if (-not $ValidateOnly) {
 # Stage 2/7 · Validate 无副作用校验
 # ---------------------------------------------------------------------------
 $null = Invoke-Stage 'Stage 2/7 - Validate 无副作用校验' {
-    # 跳过条件是「同一 commit CI 已把关」（wdc sync 无更新场景，工单02）——非取消把关；
+    # 跳过条件是「同一 commit CI 已把关」（wdc sync 无更新场景，v070-parity/工单02）——非取消把关；
     # 手工直跑 bootstrap 无此参，validate 照跑（本地硬关不破，dev-standard §4）
-    if ($SkipValidate) { Write-Step 'validate.ps1' 'SKIP' 'HEAD==origin/main——CI 已把关同一 commit（wdc sync 无更新，工单02）'; return $true }
+    if ($SkipValidate) { Write-Step 'validate.ps1' 'SKIP' 'HEAD==origin/main——CI 已把关同一 commit（wdc sync 无更新，v070-parity/工单02）'; return $true }
     # 子进程 stdout 不入本阶段返回值（Invoke-Subscript 负责转发到 Host），返回值只留 bool
     $ok = Invoke-Subscript -Label 'validate.ps1' -Path (Join-Path $PSScriptRoot 'validate.ps1')
     if (-not $ok) { Write-Host '  校验未通过——后续阶段仍执行（幂等重跑可收敛），结果见 Summary' -ForegroundColor Red }
@@ -145,7 +145,7 @@ $null = Invoke-Stage 'Stage 3/7 - Apply 应用声明配置' {
     # 域清单与顺序走 Get-WdcDomains 单一来源（内置与 configs/ 目录的一致性校验）；语言版本走编排层 install-languages.ps1 钉子，无 .winget 域
     $domainOrder = Get-WdcDomains
     $allOk = $true
-    # 注：曾试验「先 configure test 漂移=0 再跳过 apply」（工单18），实测 test 与 apply 的耗时几乎相同
+    # 注：曾试验「先 configure test 漂移=0 再跳过 apply」（dev-env/工单18），实测 test 与 apply 的耗时几乎相同
     # （瓶颈是 winget 每次调用的固定开销），漂移>0 时反而多付一次——已回退，维持直接应用。
     foreach ($domain in $domainOrder) {
         $file = Join-Path $PSScriptRoot "configs/$domain.winget"
@@ -156,7 +156,7 @@ $null = Invoke-Stage 'Stage 3/7 - Apply 应用声明配置' {
             Write-Step 'pre-install 快照' $snap.Status $snap.Note
         }
         $units = @(Select-String -Path $file -Pattern '^- type: ').Count
-        Write-Step $domain 'INFO' "winget configure 应用中（$units 单元，长域可达 5–10 分钟）——逐单元流式输出见下（工单40：原整域收完回放致 base-windows 后长静默）"
+        Write-Step $domain 'INFO' "winget configure 应用中（$units 单元，长域可达 5–10 分钟）——逐单元流式输出见下（dev-env/工单40：原整域收完回放致 base-windows 后长静默）"
         $unitOut = [System.Collections.Generic.List[string]]::new()
         & winget configure --file $file --accept-configuration-agreements --disable-interactivity 2>&1 |
             ForEach-Object { Write-Host $_; $unitOut.Add([string]$_) }
@@ -164,7 +164,7 @@ $null = Invoke-Stage 'Stage 3/7 - Apply 应用声明配置' {
         if (Test-WingetExitCode -ExitCode $code -Operation 'configure') { Write-Step $domain 'OK' }
         else {
             Write-Step $domain 'FAIL' "winget configure 退出码 $code"; $allOk = $false
-            # Git 单元定向提示（工单43）：agent 会话宿主即 Git Bash，安装器 in-use 检查必拦（坑14）——指路专用通道
+            # Git 单元定向提示（dev-env/工单43）：agent 会话宿主即 Git Bash，安装器 in-use 检查必拦（坑14）——指路专用通道
             if (($unitOut -join "`n") -match '\[Git\]') {
                 Write-Step $domain 'INFO' '失败含 Git 单元——会话内直接升级必被 in-use 检查拦（坑14）；专用通道：wdc upgrade-git（计划任务脱离会话进程树）'
             }
@@ -195,7 +195,7 @@ $null = Invoke-Stage 'Stage 5/7 - 移除清单（迁移冲突）' {
 # ---------------------------------------------------------------------------
 $null = Invoke-Stage 'Stage 6/7 - WSL 侧（安装编排 + 发行版环境）' {
     if ($ValidateOnly) { Write-Step 'WSL' 'SKIP' '-ValidateOnly 模式不执行'; return $true }
-    # 工单30：全程提权下 WSL 阶段在提权回合真实执行——坑①由调用纪律根除（安装类新控制台不捕获、
+    # dev-env/工单30：全程提权下 WSL 阶段在提权回合真实执行——坑①由调用纪律根除（安装类新控制台不捕获、
     # 查询/发行版内走有界文件捕获，见 scripts/lib/common.ps1）；未全绿时提示 -NoElevate 逃生通道
     $allOk = $true
     foreach ($s in 'install-wsl.ps1', 'install-wsl-env.ps1') {
@@ -211,7 +211,7 @@ $null = Invoke-Stage 'Stage 6/7 - WSL 侧（安装编排 + 发行版环境）' {
 $null = Invoke-Stage 'Stage 7/7 - Dotfiles 安装' {
     if ($ValidateOnly) { Write-Step 'dotfiles' 'SKIP' '-ValidateOnly 模式不执行'; return $true }
     if (-not (Invoke-Subscript -Label 'install-dotfiles.ps1' -Path (Join-Path $PSScriptRoot 'scripts/install-dotfiles.ps1'))) { return $false }
-    # pre-commit 钩子接线（工单23）：collaboration 承诺的「钩子把关」此前靠手工接线、实测主机未接——
+    # pre-commit 钩子接线（dev-env/工单23）：collaboration 承诺的「钩子把关」此前靠手工接线、实测主机未接——
     # 每次 bootstrap 幂等确保（repo-local 配置，不动全局）
     & git -C $PSScriptRoot config core.hooksPath .githooks
     if ($LASTEXITCODE -eq 0) { Write-Step 'pre-commit 钩子' 'OK' 'core.hooksPath → .githooks（repo-local）' }
@@ -228,7 +228,7 @@ foreach ($s in $script:Stages) {
     $secs = if ($null -ne $s.Secs) { "（{0:n1}s）" -f $s.Secs } else { '' }
     Write-Step $s.Name ($s.Ok ? 'OK' : 'FAIL') $secs.Trim()
 }
-# 首跑手工步骤提醒（工单29）：身份占位未填不算收敛失败——不入 Stages、不改退出码；
+# 首跑手工步骤提醒（dev-env/工单29）：身份占位未填不算收敛失败——不入 Stages、不改退出码；
 # 但 Summary 必须可见，否则要到第一次 git commit 被「防错护栏」拒了才发现
 if (-not $ValidateOnly -and -not (Test-GitIdentityEffective)) {
     Write-Step '身份文件' 'CHANGED' '占位未填写——编辑 ~/.gitidentity，否则 git 拒绝提交'
@@ -236,7 +236,7 @@ if (-not $ValidateOnly -and -not (Test-GitIdentityEffective)) {
 Write-Step '耗时' 'INFO' "$([int]$sw.Elapsed.TotalSeconds)s"
 if ($failed.Count -eq 0) {
     Write-Step 'bootstrap' 'OK' '收敛完成（幂等：重跑应零变更）'
-    # 收敛账本（工单42）：全量收敛成功尾部记账，wdc sync 快速路径据此跳过 bootstrap。
+    # 收敛账本（dev-env/工单42）：全量收敛成功尾部记账，wdc sync 快速路径据此跳过 bootstrap。
     # 只在提权上下文写（-ElevatedPass 子回合 / 管理员直跑 / 管理员终端 -NoElevate——三者
     # Stage 3 Apply 都真实执行过）：-ValidateOnly 无副作用不写；非提权 -NoElevate 半量
     # （Apply SKIP）不写——假账本会让后续 sync 假绿，宁可慢不可假绿；中途失败不写。

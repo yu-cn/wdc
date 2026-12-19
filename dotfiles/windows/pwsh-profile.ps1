@@ -126,8 +126,8 @@ function gl { git log --oneline --graph --decorate -20 }
 function gd { git diff }
 function gco { param([string]$Branch) git checkout $Branch }
 
-# --- wdc-cli:begin ---（工单07：选择不装 CLI 时渲染期剥除本段至 end 标记——函数/补全）
-# --- wdc：一键工具（薄包装；全部逻辑在仓库 scripts/wdc.ps1，工单 20——单一来源防漂移）---
+# --- wdc-cli:begin ---（v1-program/工单07：选择不装 CLI 时渲染期剥除本段至 end 标记——函数/补全）
+# --- wdc：一键工具（薄包装；全部逻辑在仓库 scripts/wdc.ps1，dev-env/工单20——单一来源防漂移）---
 function wdc {
     $repo = (Get-Content "$HOME\.wdc" -ErrorAction SilentlyContinue | Select-Object -First 1)
     if (-not $repo -or -not (Test-Path (Join-Path $repo 'scripts\wdc.ps1'))) {
@@ -152,6 +152,6 @@ Register-ArgumentCompleter -CommandName wdc -ScriptBlock {
         Where-Object { $_ -like "$wordToComplete*" }
 }
 
-# 开终端 dotfiles 漂移横幅（工单24）已撤出启动路径（legacy-debt 工单07）：ADR-0009 下漂移是合法状态，
+# 开终端 dotfiles 漂移横幅（dev-env/工单24）已撤出启动路径（legacy-debt 工单07）：ADR-0009 下漂移是合法状态，
 # 渲染拷贝后仓库也不可能被写穿——落点漂移改由 wdc status / wdc plan / wdc triage 按需呈现
 # --- wdc-cli:end ---

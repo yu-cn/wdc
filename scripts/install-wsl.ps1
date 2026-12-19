@@ -1,5 +1,5 @@
 #Requires -Version 7
-# install-wsl.ps1 — WSL 侧安装编排（工单 06；工单 30 重写：全程提权下安全执行）
+# install-wsl.ps1 — WSL 侧安装编排（dev-env/工单06；dev-env/工单30 重写：全程提权下安全执行）
 # 全新机器路径：提权回合内启用 WSL（安装命令新控制台、不捕获——坑①纪律）→ 重启 → 重跑 bootstrap 装 Ubuntu。
 # 启用/安装均 BestEffort：自动路径失败或超时降级为手工指引，不打红 bootstrap（上游 Set-DevConfigStepUnverified 同思想）。
 [CmdletBinding()]

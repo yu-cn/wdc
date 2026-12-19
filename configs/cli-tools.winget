@@ -24,11 +24,11 @@ resources:
     source: winget
     useLatest: true
   metadata:
-    description: VC++ 2015-2022 x64 运行库（原生工具通用依赖；工单31 史项 vp.exe 0xC0000135 即此因，Stage 3 应用先于 Stage 4 语言工具落位）
+    description: VC++ 2015-2022 x64 运行库（原生工具通用依赖；dev-env/工单31 史项 vp.exe 0xC0000135 即此因，Stage 3 应用先于 Stage 4 语言工具落位）
 
-# PowerShell 7 不在本域（工单27）：useLatest 升级的 MSI 会强杀 pwsh 宿主内的 bootstrap——
+# PowerShell 7 不在本域（dev-env/工单27）：useLatest 升级的 MSI 会强杀 pwsh 宿主内的 bootstrap——
 # 生命周期改由入口引导层全权管理（缺失自装 + 5.1 宿主内安全升级），同语言版本走编排层的先例
-# Cascadia 字体包已被 winget 目录除名（工单28 后续；.scratch/cascadia-font-source/）——NF 字体换 JetBrainsMono：
+# Cascadia 字体包已被 winget 目录除名（dev-env/工单28 后续；.scratch/cascadia-font-source/）——NF 字体换 JetBrainsMono：
 # winget 在售 MSI（机内注册，升级/漂移走原生）；WT/VSCode 模板 fontFace 已同步换族
 - type: Microsoft.WinGet/Package
   name: JetBrainsMonoNerdFont
@@ -179,4 +179,4 @@ resources:
 
 # 浏览器（Chrome）已整体除名（v1-program 工单02，2026-11-21）：通用消费软件出局通用核心第二轴
 # （开发环境相关性；Edge 预装等价）——存量机 Chrome 转机器自留地不卸载（ADR-0007 收敛-only）。
-# 史档：工单40 曾拆独立域 chrome.winget 隔离 CI DO 闪失败（工单26），随除名一并退役。
+# 史档：dev-env/工单40 曾拆独立域 chrome.winget 隔离 CI DO 闪失败（dev-env/工单26），随除名一并退役。

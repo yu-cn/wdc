@@ -47,7 +47,7 @@ Section 'WSL'
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 $invLv = Invoke-WslBounded -ArgumentList @('-l', '-v') -TimeoutSeconds 60
 if ($null -ne $invLv -and $invLv.Exit -eq 0) { $invLv.Lines }
-# WSL 平台配置现状补录（ADR-0008，工单03）：.wslconfig（声明面：渲染事实+一致性）/ wsl.conf（全文）/
+# WSL 平台配置现状补录（ADR-0008，wsl-tuning/工单03）：.wslconfig（声明面：渲染事实+一致性）/ wsl.conf（全文）/
 # DNS 姿态探测（自留地现状、非断言——dnscrypt 三层定性机器自留地，跨机差异靠盘点呈现）
 . (Join-Path $PSScriptRoot 'lib/wslconfig.ps1')
 $invRepo = Split-Path $PSScriptRoot -Parent
@@ -103,7 +103,7 @@ if (Test-Path $wt) {
 } else { '未找到 WT settings' }
 
 Section 'git 身份（本机当前，只报有无不报值——红线）'
-# 全栈查询才展开 include（--global 按设计不展开，会假阴性，见工单14）
+# 全栈查询才展开 include（--global 按设计不展开，会假阴性，见dev-env/工单14）
 KV 'user.name' ([bool](git config user.name) ? '已设置' : '未设置')
 KV 'user.email' ([bool](git config user.email) ? '已设置' : '未设置')
 

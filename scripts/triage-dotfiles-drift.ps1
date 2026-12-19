@@ -1,5 +1,5 @@
 #Requires -Version 7
-# triage-dotfiles-drift.ps1 — dotfiles 落点漂移分流（工单 17 立、ADR-0015 渲染拷贝模型平移）
+# triage-dotfiles-drift.ps1 — dotfiles 落点漂移分流（dev-env/工单17 立、ADR-0015 渲染拷贝模型平移）
 # 渲染拷贝模型下机器侧工具直改的是落点渲染物（WT 设置 UI / gh auth setup-git 等），仓库模板不受写穿污染；
 # 漂移 = 落点内容 ≠ 模板（判定单一来源 Test-DotfileInSync，install/verify 同面）。逐文件二选一（ADR-0003 判据）：
 #   吸收(a) = 落点内容回写模板（Copy-Item），稍后显式 pathspec commit——「禁 git add -A」红线不变；

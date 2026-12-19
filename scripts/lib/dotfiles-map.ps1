@@ -37,7 +37,7 @@ function Test-WdcCliChosen {
 }
 
 function Get-DotfileRenderContent {
-    # 渲染内容单一来源（工单07）：模板原文重建（LF+尾换行，与仓库模板字节形态一致）；模板含
+    # 渲染内容单一来源（v1-program/工单07）：模板原文重建（LF+尾换行，与仓库模板字节形态一致）；模板含
     # wdc-cli 标记段且用户选择不装 CLI 时剥除标记段（含边界行）。各方共读同一变换，落点判定不破坏
     param([Parameter(Mandatory)][string]$Source)
     $lines = @(Get-Content -LiteralPath $Source)
@@ -55,7 +55,7 @@ function Get-DotfileRenderContent {
 }
 
 function Get-DotfileSourceHash {
-    # 模板的有效渲染指纹（工单07）：标记模板按渲染内容哈希（UTF-8 无 BOM 字节），其余按文件原字节
+    # 模板的有效渲染指纹（v1-program/工单07）：标记模板按渲染内容哈希（UTF-8 无 BOM 字节），其余按文件原字节
     param([Parameter(Mandatory)][string]$Source)
     $first = @(Get-Content -LiteralPath $Source -TotalCount 400 | Where-Object { $_ -match 'wdc-cli:' }).Count
     if ($first -eq 0) { return (Get-FileHash -LiteralPath $Source).Hash }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# setup-ubuntu.sh — WSL 侧薄委托（工单32；LDC-0007 统筹：发行版内一切收敛走 LDC 单一实现）
-# 工单41 边界最小核心化后只剩编排者最小面：apt 引导依赖（鸡生蛋：LDC 未 clone 时只有编排者
+# setup-ubuntu.sh — WSL 侧薄委托（dev-env/工单32；LDC-0007 统筹：发行版内一切收敛走 LDC 单一实现）
+# dev-env/工单41 边界最小核心化后只剩编排者最小面：apt 引导依赖（鸡生蛋：LDC 未 clone 时只有编排者
 # 能装 git）+ LDC 定位 + 身份带过。包/语言栈/dotfiles/机器形态（默认 shell / docker 组；wsl.conf
 # 归本 wrapper，ADR-0008）/验收全部归 LDC 单一实现（clone 到 ~/dev/ldc，仓库步与 ldc sync 同语义）。
 # 由 install-wsl-env.ps1 调用，两种角色各跑一次：
@@ -17,7 +17,7 @@ IDENT_SRC="${3:-}"
 # CI 冒烟降级开关（Windows 侧 install-wsl-env.ps1 依 $env:GITHUB_ACTIONS 传入）：
 # WSL 发行版不继承宿主 env（仅 WSLENV 声明的跨界），CI 判定只能显式传参，不能在发行版内探测
 LDC_SMOKE_REQ="${4:-}"
-# CI 冒烟交界面化开关（工单 02，Windows 侧同路传参）：LDC 本体安装验证让位给 LDC 容器冒烟——
+# CI 冒烟交界面化开关（v070-parity/工单02，Windows 侧同路传参）：LDC 本体安装验证让位给 LDC 容器冒烟——
 # 只跑 WDC 最小面（身份带过），不 clone LDC、不委托安装/bootstrap
 SKIP_LDC="${5:-}"
 LDC_URL="https://github.com/yu-cn/ldc.git"
@@ -103,7 +103,7 @@ if [ "$ROLE" = "root" ]; then
     fi
 
     if [ "$SKIP_LDC" = "1" ]; then
-        log "CI 冒烟交界面化（工单 02）：LDC 本体安装验证让位给 LDC 容器冒烟——root 最小面无发行版内动作"
+        log "CI 冒烟交界面化（v070-parity/工单02）：LDC 本体安装验证让位给 LDC 容器冒烟——root 最小面无发行版内动作"
     else
         log "LDC 引导依赖（git curl ca-certificates gnupg——clone 与 LDC 厂商 apt 源的前置）"
         export DEBIAN_FRONTEND=noninteractive
@@ -131,14 +131,14 @@ if [ ! -e "$HOME/.gitidentity" ] && [ -n "$IDENT_SRC" ] && [ -f "$IDENT_SRC" ]; 
 fi
 
 if [ "$SKIP_LDC" = "1" ]; then
-    log "CI 冒烟交界面化（工单 02）：身份带过即止——LDC bootstrap 委托跳过（LDC 本体收敛归 LDC 容器冒烟）"
+    log "CI 冒烟交界面化（v070-parity/工单02）：身份带过即止——LDC bootstrap 委托跳过（LDC 本体收敛归 LDC 容器冒烟）"
     exit 0
 fi
 
 # CI 冒烟语境（fresh-machine workflow）：身份刻意占位、永无桌面会话——LDC_SMOKE=1 让 LDC bootstrap
 # 的待办语义降级不计（LDC ADR-0004 / LDC GLOSSARY「LDC_SMOKE」，66e0a59 同款）。只在 CI 设：
 # 真机身份未填必须挡（git 拒提交护栏），桌面待办走下方既有的桌面域容忍分支。
-# 工单32 委托上线（2026-10-24）后首次冒烟实录（WDC run 40216164784）：不设则占位身份 PENDING
+# dev-env/工单32 委托上线（2026-10-24）后首次冒烟实录（WDC run 40216164784）：不设则占位身份 PENDING
 # → exit 2 → 包装层按「真问题」拒绝容忍 → Stage 6 红。
 # 首版按 GITHUB_ACTIONS 探测在 run 40217849824 复红——WSL 发行版不继承宿主 env，检测恒空；
 # 改由调用方传参（见头部 LDC_SMOKE_REQ）。
@@ -159,7 +159,7 @@ set -e
 # 2026-10-26：标记字面量属契约，变更与 LDC bootstrap.sh 同日双改；LDC fresh-container handoff
 # job 断言标记在位——生产侧活测试）。严格容忍形态：待办集合恰为 {desktop}（WSL 无 GNOME 会话，
 # 登录桌面重跑永不适用）才算预期消化；root 交接 / git 身份 / 任何未知新标记都是真问题，
-# 如实透传非零——宁可误红不可静默吞待办。旧散文文案 grep（「桌面域：登录」等，工单32）已退役
+# 如实透传非零——宁可误红不可静默吞待办。旧散文文案 grep（「桌面域：登录」等，dev-env/工单32）已退役
 todos=$(grep -c 'LDC_TODO=' "$out" || true)
 if [ "$rc" -eq 2 ] && [ "$todos" -eq 1 ] && grep -q 'LDC_TODO=desktop' "$out"; then
     log "bootstrap 待办=桌面域（WSL 无 GNOME 会话，预期内不适用）——视为完成"

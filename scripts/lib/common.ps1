@@ -52,7 +52,7 @@ function Invoke-Subscript {
 function Get-WdcDomains {
     # winget 域的单一事实源：应用顺序在此声明，并与 configs/*.winget 目录做一致性校验——
     # 目录里的域不在此清单即抛错（防「校验✓ 应用✗」的静默半接入）。顺序承载依赖：
-    # base-windows 的字体/注册表须先于 editors 的软件（工单04）；chrome 域已随 Chrome 除名退役
+    # base-windows 的字体/注册表须先于 editors 的软件（architecture-deepening/工单04）；chrome 域已随 Chrome 除名退役
     # （v1-program 工单02：通用核心判据补第二轴「开发环境相关性」，2026-11-21）
     $ordered = @('base-windows', 'cli-tools', 'editors')
     $configDir = Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'configs'
@@ -66,7 +66,7 @@ function Get-WdcDomains {
 }
 
 function Test-WdcDomainNeedsElevation {
-    # 域的提权需求单一来源（工单01 方案A）：verify 漂移段在未提权会话对含 HKLM/机器级单元的域评估不可靠
+    # 域的提权需求单一来源（verify-drift-elevation/工单01 方案A）：verify 漂移段在未提权会话对含 HKLM/机器级单元的域评估不可靠
     # （评估失败被记为「未处于」，整域假警报）——相关域须降级 SKIP，故按域显式声明：
     # base-windows 含 7 个 HKLM 键（混合域）；cli-tools 包单元机器级安装（winget 默认 machine scope）；
     # editors 纯用户级单包（VSCode user setup），未提权可正常评估。新域或单元 scope 变更须同步此表。
@@ -77,7 +77,7 @@ function Test-WdcDomainNeedsElevation {
 function Test-WingetExitCode {
     # winget 退出码语义一处定义（坑④；官方码表：winget-cli returnCodes.md）：
     # 0=通过；负 HRESULT=真错。validate 另认 1=仅警告（私有配置单元/未指定模块两类，本仓库设计固有，实测 winget 1.29）；
-    # configure 只认 0——回 1 未实证（官方配置错误均为 0x8A15C00x HRESULT，日志亦无实例），宁严勿松，实测良性再放宽（工单06）
+    # configure 只认 0——回 1 未实证（官方配置错误均为 0x8A15C00x HRESULT，日志亦无实例），宁严勿松，实测良性再放宽（architecture-deepening/工单06）
     param(
         [Parameter(Mandatory)][int]$ExitCode,
         [ValidateSet('validate', 'configure')][string]$Operation = 'validate'
@@ -97,7 +97,7 @@ function Test-GitIdentityEffective {
 
 function Wait-WdcProcess {
     # 有界等待外部进程：500ms 轮询、每 60s 心跳、超时杀进程并抛 TimeoutException。
-    # 吸收自上游 Invoke-DevConfigProcess 配方（工单30）：可能挂住的原生命令必须过这道护栏，挂死变有界失败
+    # 吸收自上游 Invoke-DevConfigProcess 配方（dev-env/工单30）：可能挂住的原生命令必须过这道护栏，挂死变有界失败
     param(
         [Parameter(Mandatory)][System.Diagnostics.Process]$Process,
         [Parameter(Mandatory)][ValidateRange(1, 86400)][int]$TimeoutSeconds,
@@ -122,7 +122,7 @@ function Wait-WdcProcess {
 }
 
 function Invoke-WslBounded {
-    # 有界、临时文件捕获的 wsl.exe 调用（坑①纪律，工单30；上游 Get-DevConfigWslExitCode 同配方）：
+    # 有界、临时文件捕获的 wsl.exe 调用（坑①纪律，dev-env/工单30；上游 Get-DevConfigWslExitCode 同配方）：
     # - 输出重定向到文件句柄而非 PS 管道——提权上下文安全的前提（坑①实录是 PS 管道捕获姿势）
     # - stdin 指到空临时文件 = 关闭：防未装运行时的 wsl 停在安装提示等输入（上游注释实录）
     # - WSL_UTF8=1 请求 UTF-8 输出；旧版不认时 NUL 剥除兜底（ASCII 段 UTF-16 可经 NUL 剥还原）
@@ -166,7 +166,7 @@ function Get-WslDistros {
 }
 
 function Get-WslDefaultUser {
-    # 发行版默认用户探测（whoami；硬编码用户名会误伤默认用户不同的机器，工单12族）；探不到返回 $null
+    # 发行版默认用户探测（whoami；硬编码用户名会误伤默认用户不同的机器，dev-env/工单12族）；探不到返回 $null
     param([string]$Distro = 'Ubuntu')
     $r = Invoke-WslBounded -ArgumentList @('-d', $Distro, '-e', 'bash', '-c', 'whoami') -TimeoutSeconds 60
     if ($null -eq $r -or $r.Exit -ne 0) { return $null }
@@ -260,7 +260,7 @@ function Remove-WdcResumeTask {
 }
 
 # ---------------------------------------------------------------------------
-# 收敛账本（工单42）：记「上次全量收敛成功时的 HEAD」——wdc sync 快速路径的判定依据。
+# 收敛账本（dev-env/工单42）：记「上次全量收敛成功时的 HEAD」——wdc sync 快速路径的判定依据。
 # 与渲染账本（dotfiles-map.ps1 的 rendered.sha256，管「落点↔模板」）同目录同模式各管各的：
 # 渲染账本管落点指纹，本账本管 bootstrap 事实。机器本地状态，不入仓库（ADR-0004 模式）。
 # ---------------------------------------------------------------------------
@@ -282,7 +282,7 @@ function Set-WdcConvergenceLedger {
 
 function Get-WdcConvergenceLedger {
     # 读账本 commit；缺失/损坏/JSON 解析失败一律返回 $null——调用方按「账本无效」回退全量
-    # （工单42 fail-safe：宁可慢不可假绿），绝不把可疑账本当命中。
+    # （dev-env/工单42 fail-safe：宁可慢不可假绿），绝不把可疑账本当命中。
     $f = Get-WdcConvergenceLedgerFile
     if (-not (Test-Path -LiteralPath $f)) { return $null }
     try {
