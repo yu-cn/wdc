@@ -41,7 +41,7 @@
 | [0004](adr/0004-machine-adaptive-rendering.md) | 机器派生值不入库、安装期公式渲染；WT fragment 首例已退役 | 2（10-22 退役补注、12-05 现行落地） |
 | [0005](adr/0005-fonts-declarative-winget.md) | 字体走 winget 声明式 | 0 |
 | [0006](adr/0006-wt-profile-static-in-template.md) | WT 的 Ubuntu profile 静态声明进模板 | 0 |
-| [0007](adr/0007-removal-list-converge-only.md) | 移除清单只剩迁移冲突（VSCode 商店 MSIX），清单外一概不碰 | 1（12-05 再收一刀） |
+| [0007](adr/0007-removal-list-converge-only.md) | 移除清单只剩迁移冲突（VSCode 商店 MSIX），清单外一概不碰；老签名清扫分 `-Legacy` 档 | 2（12-05 再收一刀、12-19 老签名分档） |
 | [0008](adr/0008-wsl-platform-config-declared.md) | WSL 平台配置归 WDC；`.wslconfig` 公式 + `wsl.conf` 保护合并/保护摘除 | 3（内存公式、摘键、`.bak` 语义） |
 | [0009](adr/0009-oneshot-manual-update-reconverge.md) | 定位正典：一次性 + 显式更新/回归，漂移合法 | 1（12-05 横幅撤出启动路径） |
 | [0010](adr/0010-wdc-exit.md) | 默认 T2 完整退出；T2 不卸 VSCode 扩展；wsl.conf 两键由 WDC 自己摘 | 2（11-21、12-05） |
@@ -66,6 +66,6 @@
 | 改 shell/终端偏好 | `dotfiles/windows/` 模板（改模板须下次 `wdc sync` 重渲染才生效） |
 | 改命令/帮助/补全 | `scripts/wdc.ps1`（并同步 `docs/cli-parity.md` 契约注释行） |
 | 改验收断言 | `scripts/verify-machine.ps1` + `validate.ps1` |
-| 查事故史与机器坑 | `docs/agents/collaboration.md`（21 条，含「根治标注」）+ `.scratch/` 归档票 |
+| 查事故史与机器坑 | `docs/agents/collaboration.md`（21 条，含「根治标注」）+ [`.scratch/ARCHIVE.md`](../.scratch/ARCHIVE.md) 索引的归档票 |
 | 查术语 | `GLOSSARY.md`（含 `Avoid` 反义约束） |
 | 查版本主题 | `CHANGELOG.md` 与 GitHub Releases |

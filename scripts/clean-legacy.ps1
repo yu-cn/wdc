@@ -2,10 +2,13 @@
 # clean-legacy.ps1 — 版本残留清扫（exit-mechanism 工单02；wdc clean-legacy 的执行体）
 # 按签名识别历史残留物，不按版本号识别——版本→残留映射不可靠（一个残留跨多版本存在），
 # 签名幂等、扫不到即 OK、新机器零误伤。默认只报告（对账口径，恒 exit 0，对齐 audit）；
-# -Fix 才清理且只清 SafeToFix 项——uv 遮蔽/符号链接/Cascadia/状态目录陈旧物/LDC 孤儿
+# -Fix 才清理且只清 SafeToFix 项——uv 遮蔽/符号链接/状态目录陈旧物/LDC 孤儿
 # 永远只报告（处置各有正道：重跑 bootstrap 自愈 / 主人 triage / 手动删 / LDC 侧定夺）。
+# -Legacy（ADR-0007 修订标注二，onboarding-simplification/工单06 裁定 #2）才纳入 2/8 WT fragments、
+# 3/8 vp、4/8 Cascadia per-user 字体三类老签名（10-22/10-31 退役机制的存量机残留）；默认只扫常驻五类，
+# wdc exit T2 传 -Fix -Legacy 保持完整退出语义不变。
 [CmdletBinding()]
-param([switch]$Fix)
+param([switch]$Fix, [switch]$Legacy)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\common.ps1')
 . (Join-Path $PSScriptRoot 'lib\dotfiles-map.ps1')
@@ -39,6 +42,7 @@ if ($script:found -eq $base) { Write-Step '符号链接落点' 'OK' '无残形�
 #       此前与 remove-leftovers 的随航清理同清单并存，legacy-debt 工单04）
 # ---------------------------------------------------------------------------
 Write-Phase '残留清扫 2/8 - WT fragments'
+if ($Legacy) {
 $base = $script:found
 $fragRoot = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments'
 $wtLocal = Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState'
@@ -52,11 +56,15 @@ foreach ($p in @(
     }
 }
 if ($script:found -eq $base) { Write-Step 'WT fragments' 'OK' '无' }
+} else {
+    Write-Step 'WT fragments' 'SKIP' '-Legacy 老签名档未启用（默认只扫常驻面；存量机 / 完整退出才需要）'
+}
 
 # ---------------------------------------------------------------------------
 # 3/8 · vp 退役残留（三布局目录 + 用户 PATH 注入；2026-12-05 起本命令是唯一清扫面，同上）
 # ---------------------------------------------------------------------------
 Write-Phase '残留清扫 3/8 - vp 退役残留'
+if ($Legacy) {
 $base = $script:found
 foreach ($d in @(
     (Join-Path $env:USERPROFILE '.vite-plus'),
@@ -79,6 +87,9 @@ if ($userPath -like '*vite-plus*') {
     } else { Add-Finding '用户 PATH vite-plus 注入' $true '存在（-Fix 清除）' }
 }
 if ($script:found -eq $base) { Write-Step 'vp 退役残留' 'OK' '无' }
+} else {
+    Write-Step 'vp 退役残留' 'SKIP' '-Legacy 老签名档未启用（默认只扫常驻面；存量机 / 完整退出才需要）'
+}
 
 # ---------------------------------------------------------------------------
 # 4/8 · Cascadia 字体 per-user 安装残形（报告：winget 包已从源除名，处置见
@@ -86,11 +97,15 @@ if ($script:found -eq $base) { Write-Step 'vp 退役残留' 'OK' '无' }
 #       C:\Windows\Fonts 的 OS 内置 Cascadia 不属残留）
 # ---------------------------------------------------------------------------
 Write-Phase '残留清扫 4/8 - Cascadia per-user 字体'
+if ($Legacy) {
 $userFonts = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 $cascadia = @(Get-ChildItem -Path $userFonts -Filter 'Cascadia*' -File -ErrorAction SilentlyContinue)
 if ($cascadia.Count -gt 0) {
     Add-Finding 'Cascadia per-user 字体' $false "$($cascadia.Count) 个文件——手动处置：设置→字体卸载，或删文件+清 HKCU 字体注册值"
 } else { Write-Step 'Cascadia per-user 字体' 'OK' '无' }
+} else {
+    Write-Step 'Cascadia per-user 字体' 'SKIP' '-Legacy 老签名档未启用（默认只扫常驻面；存量机 / 完整退出才需要）'
+}
 
 # ---------------------------------------------------------------------------
 # 5/8 · uv 双装遮蔽（报告：~/.local/bin 副本遮蔽 winget 版——去留归主人 triage）
@@ -149,5 +164,6 @@ if (Test-WslEnabled) {
 
 Write-Phase '残留清扫汇总'
 $mode = if ($Fix) { '（-Fix：SafeToFix 项已处置）' } else { '（报告模式——加 -Fix 清理 SafeToFix 项）' }
-Write-Step '残留清扫' 'OK' "发现 $found 项$mode；exit 0（对账报告不是断言）"
+$scope = if ($Legacy) { '含 -Legacy 老签名档' } else { '仅常驻面（老签名档加 -Legacy）' }
+Write-Step '残留清扫' 'OK' "发现 $found 项$mode；$scope；exit 0（对账报告不是断言）"
 exit 0

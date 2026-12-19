@@ -75,7 +75,7 @@ gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash 统一�
    1. `configs/*.winget`——软件清单，删你不用的（VSCode 扩展/设置归其原生设置同步，不入仓）
    2. `dotfiles/`——shell / git / 终端偏好（编辑器偏好不入仓，见上条）
    3. `LICENSE`——版权人换成你自己
-   4. `.scratch/`——作者的内部工单流，可删可留（留作方法参考）
+   4. `.scratch/`——作者的内部工单流，可删可留（留作方法参考；档案索引见 [`.scratch/ARCHIVE.md`](.scratch/ARCHIVE.md)）
    5. `scripts/remove-leftovers.ps1`——移除清单（[ADR-0007](docs/adr/0007-removal-list-converge-only.md)：迁移冲突，不卸语言栈），按你自己的迁移需求增删
 
   脚本里没有写死的仓库地址，fork 后无需改动即可 bootstrap；日后跟随上游演进的 recipe 见 [docs/forking.md](docs/forking.md)。例外：[scripts/get.ps1](scripts/get.ps1) 是面向上游的远程一键引导、写死上游地址——fork 用户走手动 clone 三行，或把它改成你的仓库地址再发布。
@@ -103,7 +103,7 @@ gitconfig（delta / rerere / zdiff3）· starship.toml（pwsh / Git Bash 统一�
 | `wdc audit` | winget 清单准入对账（只读恒 exit 0）：已声明未装 / 自装未声明，只报不裁（ADR-0003 通用核心判据） |
 | `wdc upgrade-git` | Git for Windows 升级专用通道（坑14：agent 会话宿主即 Git Bash，安装器 in-use 检查必拦——计划任务脱离会话进程树） |
 | `wdc version` | 版本（git describe）；`-v`/`--version` 同义 |
-| `wdc clean-legacy [-Fix]` | 版本残留清扫（按签名不按版本号；默认报告恒 exit 0，`-Fix` 只清安全项——fragments/vp/死计划任务） |
+| `wdc clean-legacy [-Fix] [-Legacy]` | 版本残留清扫（按签名不按版本号；默认报告恒 exit 0，`-Fix` 只清安全项——死计划任务；`-Legacy` 另纳入 WT fragments / vp / Cascadia per-user 字体三类老签名档，存量机手动清扫用；完整退出自动带 `-Fix -Legacy`） |
 | `wdc exit [-KeepTools] [-Yes] [-WithWsl]` | 退出 WDC（[ADR-0010](docs/adr/0010-wdc-exit.md)）：默认完整退出——声明面全退、数据面不动，pre-install 快照优先还原；`-KeepTools` 只退状态；`-WithWsl` 加做 WSL 平台层还原（`.wslconfig` 还原 + wsl.conf 声明键保护摘除；发行版内环境只指路）；非交互无 `-Yes` 自动预演 |
 | `pwsh bootstrap.ps1` | 完整收敛（更新/回归的显式重跑入口） |
 | `pwsh bootstrap.ps1 -ValidateOnly` | 只做无副作用校验（配置 schema + 脚本静态检查） |

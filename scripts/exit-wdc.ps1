@@ -161,7 +161,7 @@ function Show-ExitPlan {
         Write-Step '声明包卸载' 'INFO' "$($pkgs.Count) 个（cli-tools + editors 域逐 Id；同 ID 多版本逐版本显式——坑7）"
         Write-Step '注册表还原' 'INFO' "$($regs.Count) 项；基准 = $snapMode"
         Write-Step 'dotfiles 落点处置' 'INFO' (($dotfilesPlan | ForEach-Object { "$($_.Name)=$(if ($_.HasBak) { '还原 .bak 原文件' } else { '删除（WDC 创建）' })" }) -join '；')
-        Write-Step '残留清扫' 'INFO' 'clean-legacy -Fix（WT fragments / vp / 死计划任务）'
+        Write-Step '残留清扫' 'INFO' 'clean-legacy -Fix -Legacy（常驻面 + WT fragments / vp / Cascadia 老签名档）'
         if ($WithWsl) {
             Write-Step 'WSL 平台层（-WithWsl）' 'INFO' '.wslconfig 自动还原（.bak 原文件/无则删）；wsl.conf 声明键保护摘除（只摘仍等于声明值的键，机器侧改过值的保留并报告；摘空即删文件）——摘后 systemd 不再随发行版启动，LDC 装的 Docker Engine 依赖它，发行版内环境请先 ldc exit；发行版卸载（wsl --unregister）与 LDC 侧只指路'
         }
@@ -288,9 +288,9 @@ if (-not $KeepTools) {
         } else { Exit-Step "落点 $($d.Name)" $true '本就不在' }
     }
 
-    # 4/4 残留清扫（fragments / vp / 死计划任务）
-    Write-Phase '退出 4/4 - 残留清扫（clean-legacy -Fix）'
-    & (Join-Path $PSScriptRoot 'clean-legacy.ps1') -Fix
+    # 4/4 残留清扫（常驻面 + 老签名档；ADR-0007 修订标注二——完整退出不打折）
+    Write-Phase '退出 4/4 - 残留清扫（clean-legacy -Fix -Legacy）'
+    & (Join-Path $PSScriptRoot 'clean-legacy.ps1') -Fix -Legacy
 }
 
 # WSL 平台层还原（-WithWsl，T3a）：.wslconfig 自动（与 dotfiles 同款 .bak 语义——首次渲染前原文件

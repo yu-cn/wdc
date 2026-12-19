@@ -28,6 +28,7 @@ param(
     [switch]$Version,
     [switch]$Full,
     [switch]$Fix,
+    [switch]$Legacy,
     [switch]$KeepTools,
     [switch]$Yes,
     [switch]$WithWsl,
@@ -114,7 +115,7 @@ wdc — WDC 开发环境一键工具（裸命令只读快照；仓库在 ~/.wdc 
   wdc verify [-Full]   机器断言（默认 -Quick；-Full 含三域漂移约 3 分钟）
   wdc triage           dotfiles 落点漂移分流（逐文件 吸收/还原，交互式）
   wdc audit            winget 清单准入对账（只读恒 exit 0：已声明未装 / 自装未声明）
-  wdc clean-legacy     版本残留清扫（按签名不按版本；报告默认，-Fix 清理 SafeToFix 项）
+  wdc clean-legacy [-Legacy]  版本残留清扫（按签名不按版本；报告默认，-Fix 清理 SafeToFix 项，-Legacy 含老签名档）
   wdc upgrade-git      Git for Windows 升级专用通道（坑14：会话内必被 in-use 拦——计划任务脱离进程树）
   wdc exit             退出 WDC：默认完整退出 T2（确认后提权执行）；-KeepTools 只退状态；无 -Yes 非交互=预演
   wdc log [-Lines N]   最近一次 bootstrap 日志尾部（默认 40 行）
@@ -167,10 +168,12 @@ wdc audit — winget 清单准入对账（只读恒 exit 0）
 这是对账报告不是断言——机器自装面属机器自留地（ADR-0003），只报不裁。
 '@
     'clean-legacy' = @'
-wdc clean-legacy [-Fix] — 版本残留清扫（报告默认，恒 exit 0）
+wdc clean-legacy [-Fix] [-Legacy] — 版本残留清扫（报告默认，恒 exit 0）
 按签名识别历史机制残留物，不按版本号（版本→残留映射不可靠）：符号链接落点（pre-ADR-0015）、
 WT fragments 四路径、vp 退役三布局+PATH、Cascadia per-user 字体、uv 双装遮蔽、死计划任务、
-状态目录陈旧物、LDC 孤儿 backup。-Fix 只清 SafeToFix 项（fragments / vp / 死任务）；
+状态目录陈旧物、LDC 孤儿 backup。-Fix 只清 SafeToFix 项（死任务；-Legacy 时另含 fragments / vp）；
+-Legacy 才纳入 WT fragments / vp / Cascadia per-user 字体三类老签名（10-22/10-31 退役机制的存量机残留，
+ADR-0007 修订标注二）；默认只扫常驻五类，完整退出（wdc exit T2）自动带 -Fix -Legacy。
 uv 遮蔽/符号链接/Cascadia/陈旧物/LDC 永远只报告（处置各有正道：重跑自愈 / triage / 手删 / LDC 定夺）。
 exit-mechanism 工单02；对账口径恒 exit 0（同 audit）。
 '@
@@ -416,7 +419,7 @@ switch ($Command) {
     }
 
     'clean-legacy' {
-        $clArgs = @(); if ($Fix) { $clArgs += '-Fix' }
+        $clArgs = @(); if ($Fix) { $clArgs += '-Fix' }; if ($Legacy) { $clArgs += '-Legacy' }
         & pwsh -NoProfile -File (Join-Path $repo 'scripts\clean-legacy.ps1') @clArgs
         exit $LASTEXITCODE
     }
