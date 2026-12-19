@@ -21,6 +21,3 @@
 - 2026-11-07（ASUS 会话，④ 收敛腿实录）：`wdc sync` 全量（872s，chrome 域下载大头 + node@lts 24→26 更新）——**Stage 3 含 Git 的 cli-tools 域回绿**（799.8s OK），Stage 6 WSL 侧 FAIL：WSL 内 `~/dev/ldc` 本地领先 8 提交未推送，ensure_ldc 防丢护栏正确拦截（此前 LDC 会话成品批：ADR-0019/0020 等，工作树干净）——WSL 内 push（48d5919..8d60b34）后补跑 install-wsl-env.ps1 全绿（`[LDC_TODO=desktop]` 严格容忍正确消化，工单37 机制真实路径复验）。终态 `wdc verify -Quick` 全绿 exit 0。**5 天收敛滞留（11-02 起）收口**。账本未写属设计内（bootstrap 中途 FAIL 不记账），快速路径回退安全不受影响。
 - 2026-11-07（ASUS 会话，⑤ 收口）：CHANGELOG [Unreleased] 记 Added 一条；push 后 CI validate 锚点见工单行。本单四起实录的重复人工处置至此通道化：下次任何会话撞 Git 升级，`wdc upgrade-git` 一条命令。
 
-## Comments
-
-- 2026-11-07（ASUS 会话，开单）：治理收口批巡检发现的第四起实证立项——wdc status 冒烟暴露 11-02 bootstrap 判定 FAIL，追 elevated 日志定位为 Git 单元（此前三起见坑14/工单39/40 实录）。同会话实施。

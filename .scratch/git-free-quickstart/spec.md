@@ -15,6 +15,8 @@ git 预装在这条路径上是唯一不可替代的角色——cli-tools winget
 - 仓库定位：`~/.wdc` 指针有效则复用（重跑 = 收敛语义）；缺省 clone 到 `~\wdc`
 - 转发 `bootstrap.ps1`（PowerShell 7 装配在其内；get.ps1 自身保持 5.1 可解析 + UTF-8 BOM）
 
+> **已不现行（2026-12-19 补注，onboarding-simplification/工单07）**：上列「get.ps1 自身保持 5.1 可解析 + UTF-8 BOM」的验收项已被坑16 终局推翻——`irm` 不剥 BOM，`irm | iex` 下 BOM 会毒化 attribute 解析与首行注释；现 `scripts/get.ps1` 为**纯 ASCII 无 BOM**，README 快速开始回到经典一行式。本 spec 是 2026-10-24 快照，正文按档案保留。
+
 约束：`irm | iex` 属直接执行网络代码——README 给审阅链接；get.ps1 写死上游地址，
 fork 用户走手动 clone 三行（README「使用与改造」补例外句）。
 

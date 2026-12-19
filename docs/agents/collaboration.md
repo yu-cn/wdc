@@ -16,6 +16,8 @@
 
 ## 已知坑（真机实录）
 
+> **史档阅读提示（2026-12-19，onboarding-simplification/工单07）**：以下正文按「工单即档案」保留事故当时的配方与判据，部分机制已随渲染拷贝（LDC ADR-0015）、ADR-0009 一次性姿态等退役——各条的「**根治标注**」才是现行口径；现行事实一页见 [`docs/state-of-the-union.md`](../state-of-the-union.md)。勿把正文旧恢复配方当现行操作指引。
+
 1. **wsl.exe 在提权上下文 + PS 管道捕获输出会挂死**（可致 WSL 服务楔死，解法=重启电脑）——根除姿势（工单30，吸收自上游 WindowsDeveloperConfig：其两条流程全程提权运行，含提权下发行版内执行）：安装类命令 `Start-Process` 新控制台、绝不捕获；查询/发行版内执行走临时文件重定向 + 关 stdin + 硬超时杀；只看退出码（输出文本随系统语言变）。仓库内一律经 `scripts/lib/common.ps1` 的 `Wait-WdcProcess`/`Invoke-WslBounded` 调用，勿再写 `& wsl.exe ... 2>&1`。`bootstrap.ps1 -NoElevate` 保留为显式逃生通道。
 2. **Git Bash 里调 wsl.exe 传 `/mnt/...` 参数会被 MSYS 路径转换改写**（报 No such file or directory / 127）——加 `MSYS_NO_PATHCONV=1` 前缀。
 3. **控制台乱码分「显示」与「数据」两种**（GBK 代码页，[ADR-0011](../adr/0011-windows-utf8-declared.md)）：ACP=936 的中文机器上 pwsh 默认按 `gb2312` 解码子进程 stdout——① 纯显示乱码（中文提示在 GBK 窗口花屏）不影响执行与判断；② **跨进程捕获是字符串数据损坏**（Python 等 UTF-8 产物被按 GBK 解成 `涓鏂囨祴璇`，后续比较/写盘全错，v070-parity 工单01实录过捕获根因）。根治面（ADR-0011）：pwsh profile 模板自设 UTF-8 控制台编码覆盖交互式会话、用户级 `PYTHONUTF8=1` 覆盖任意终端的 Python 默认编码；仓库各脚本入口自设 UTF-8 的纪律不变（`-NoProfile` 面独立），系统 ACP 刻意不动。已知取舍：少数按 GBK 输出的原生程序中文在 UTF-8 解码下可能花屏。

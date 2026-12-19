@@ -46,6 +46,8 @@ profile 对**每份静态产物**（工具输出不随会话变）每次开终�
 - 漂移检查延后（~250ms）：工单24「开新终端即见」立意，动它是产品决策
 - PSReadLine 导入：宿主固有成本
 
+> **已不现行（2026-12-19 补注，onboarding-simplification/工单07）**：本节「漂移检查延后（~250ms）：工单24『开新终端即见』立意，动它是产品决策」已被 `2673ba6`（ADR-0009 修订标注、legacy-debt/工单07 ⑥）推翻——开终端漂移横幅已撤出启动路径，漂移可见性归 `wdc status` / `wdc plan` / `wdc triage` 按需工具；上文的 250ms 分项不再存在于启动路径。本节其余两项（`mise activate`、PSReadLine 导入）仍现行。
+
 ## 测量方法（复现）
 
 分步基准：`pwsh -NoProfile` 会话内 `[Diagnostics.Stopwatch]` 逐项计时，步骤须**含 Invoke-Expression 求值**（漏求值会低估——首轮基准曾因此把 starship 记成 99ms，实际 ~700ms）。spawn 与求值分离：产物先落盘，再分别测「仅 spawn」「仅 IEX 缓存脚本」。全量对照：`time pwsh -Command exit` 与 `pwsh -NoProfile -Command exit` 差值。

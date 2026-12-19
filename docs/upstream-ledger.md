@@ -2,6 +2,8 @@
 
 > **封卷（2026-11-07，[ADR-0001 修订标注](./adr/0001-own-tree-not-fork-upstream.md)）**：主人定夺 wdc 无严格意义上的上游——WindowsDeveloperConfig 只是初始构建的参考资源之一，无持续关注/移植的跟随义务。本账本转为血统档案（下表历史记录保留），不再续记；check-upstream 移 `scripts/adhoc/` 留作历史工具。封卷当日封口实证：上游 11-06 演进（e4921dde）唯一包差异为新增 PHP.PHP.8.5——与本仓声明面无关，「无跟随义务」即时得到现实验证（基线保持 fb564611 原样存档）。
 
+> **现状补注（2026-12-19，onboarding-simplification/工单07）**：上段封卷文字里的「check-upstream 移 `scripts/adhoc/` 留作历史工具」已不现行——该工具与基线已于 2026-12-05 连工具一起删除（legacy-debt/工单10，见 ADR-0001 第二修订标注），取回路径见下段。本账本仍按封卷约定作血统档案保留。
+
 记录每次对 microsoft/WindowsDeveloperConfig 的检查与吸收。检查脚本 check-upstream 与机器可读基线 `upstream-baseline.json` 已于 2026-12-05 删除（legacy-debt 工单10：机制退役后零使用，且迁址后即失效）——需要时自 git 历史取回（`8217b61:scripts/adhoc/check-upstream.ps1` 与同目录 `upstream-baseline.json`）；本账本作为血统档案保留。
 
 ## 检查记录
