@@ -91,6 +91,7 @@ foreach ($f in $scriptFiles) {
 
 # --- 3. CLI parity 契约断言（cli-ux/工单07）：实现命令表 == docs/cli-parity.md 契约注释行 ---
 # 双仓同源契约（主作者位 LDC）由 dev-standard-guard 周检文件一致性；本断言把「改实现忘改契约」提前到提交时
+Write-Phase 'Validate 3/8 - CLI parity 契约断言'
 $wdcScriptPath = Join-Path $PSScriptRoot 'scripts\wdc.ps1'
 $parityDocPath = Join-Path $PSScriptRoot 'docs\cli-parity.md'
 $mImpl = [regex]::Match((Get-Content $wdcScriptPath -Raw), '(?m)^\s*\$wdcCommands\s*=\s*(.+?)\s*$')
@@ -108,6 +109,7 @@ if ($mImpl.Success -and $mContract.Success -and ($implCmds -join ' ') -eq ($cont
 # $wdcCommands 是单一来源，但被 3 处正则各解析一遍：validate 契约断言（上节）、pwsh profile 的 Tab 补全、
 # Git Bash bashrc 的 Tab 补全（sed 取赋值行）。本断言复刻后两种姿势并与实现词表比对——
 # 防「改实现忘改解析姿势」的静默漂移；断的是解析契约，不改命令表、不写文件。
+Write-Phase 'Validate 4/8 - 命令面解析一致性断言'
 $cmdLine = @(Get-Content $wdcScriptPath | Where-Object { $_ -match '^\$wdcCommands\s*=' })
 $profileRx = [regex]::Match((Get-Content $wdcScriptPath -Raw), '(?m)^\s*\$wdcCommands\s*=\s*(.+?)\s*$')
 $profileCmds = @([regex]::Matches($profileRx.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
@@ -124,6 +126,7 @@ if ($cmdParsersOk) {
 
 # --- 5. 仓内路径引用断言（legacy-debt/工单06）---
 # 扫描实现拆到 scripts/lib/repo-ref-guard.ps1（onboarding-simplification/工单05）；此处只读结果并计入 failCount。
+Write-Phase 'Validate 5/8 - 仓内路径引用断言'
 . (Join-Path $PSScriptRoot 'scripts/lib/repo-ref-guard.ps1')
 
 $pathRef = Get-WdcDanglingRepoPathRef -RepoRoot $PSScriptRoot
@@ -140,6 +143,7 @@ if ($pathRef.Findings.Count -eq 0) {
 # --- 6. 状态面登记一致性断言（onboarding-simplification/工单05）---
 # lib/state-registry.ps1 是「哪些名字属状态目录已知物」的声明面，docs/machine-state.md 是说明面。
 # 双向核对，防「新增状态文件忘同步清单/文档」（漏登 cli.json 曾被 run 44925436956 防回归腿抓住）。
+Write-Phase 'Validate 6/8 - 状态面登记一致性断言'
 . (Join-Path $PSScriptRoot 'scripts/lib/state-registry.ps1')
 $stateNames = @(Get-WdcKnownStateNames)
 $stateDoc = Get-Content (Join-Path $PSScriptRoot 'docs\machine-state.md') -Raw
@@ -159,6 +163,7 @@ if ($missingInDoc.Count -eq 0 -and $missingInRegistry.Count -eq 0) {
 # Install-WslConfig 曾在每次重渲染时无条件覆盖 .bak（首次渲染前的原文件备份被 WDC 自己的旧渲染物顶掉）；
 # fresh-machine 冒烟只走「首渲染 + 幂等跳过」，覆盖不到「已有落点再重渲染」。单测在 %TEMP% 沙箱里起子 pwsh 跑，
 # 不碰真实落点；退出码 2 = 沙箱护栏未过，同样计红（宁可红也不让它在真实 HOME 下动手）
+Write-Phase 'Validate 7/8 - .wslconfig 备份语义单测'
 $wslcfgTest = Join-Path $PSScriptRoot 'scripts\lib\test-wslconfig-backup.ps1'
 $wslcfgOut = @(& pwsh -NoProfile -File $wslcfgTest *>&1 | ForEach-Object { "$_" })
 $wslcfgCode = $LASTEXITCODE
