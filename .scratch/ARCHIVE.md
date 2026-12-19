@@ -4,12 +4,12 @@
 > **史档阅读提示**：正文按「工单即档案，不删除」保留事故当时的配方、勾选框与判据；现行结论在 ADR 的「修订标注」、坑档的「根治标注」、票面 `## Comments` 与 CHANGELOG 版本节里。别把归档票正文或 ADR 正文的旧立场当现行指引。
 > **不搬迁的理由**（`onboarding-simplification/工单06` 裁定 #1）：`dev-standard.md` §2 与 `issue-tracker.md` 规定本目录按特性域分目录、`issues/done/` 为归档位；把 107 张归档票移到 `archive/` 分支或 `docs/archive/` 会与 LDC 主作者位规范冲突，并让 88 次工单归档 `git mv` 的历史引用失去落点。故不搬文件，改以本索引降低噪声：默认工作树不变，找票从本页起。
 
-## 活文档（当前会话真正要消费的）
+## frontier 与常查入口（当前会话真正要消费的）
 
 | 文件 | 用途 |
 | --- | --- |
 | `dev-env/issues/45-leth-inventory-backlog.md` | 唯一历史欠账票：`ready-for-human`，② 主人对账定夺（已补事实自查注记，不代勾） |
-| `onboarding-simplification/issues/06-p2-deferred-rulings.md` | P2 结构性与跨仓改动裁定票（裁定后移入 `done/`） |
+| `onboarding-simplification/issues/done/06-p2-deferred-rulings.md` | P2 四项已逐项裁定归档（#1/#2 做、#3/#4 维持现状），结论见 Comments |
 | `onboarding-simplification/spec.md`、`legacy-debt/spec.md` | 最近两批的纲领与发版/验证实录 |
 | `v1-program/spec.md`、`exit-mechanism/spec.md`、`oneshot-positioning/spec.md` | v1.0.0 定位、退出面与一次性姿态的纲领（结论已回写 ADR/CHANGELOG） |
 
