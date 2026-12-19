@@ -260,6 +260,29 @@ function Get-AheadBehind {
     ($c -split '\s+') | ForEach-Object { [int]$_ }
 }
 
+function Get-WdcSyncPlan {
+    # 快速路径判定的单一来源（onboarding-simplification/工单05）：plan 与 sync 共读，防两路口径漂移。
+    # 账本 commit == 当前 HEAD 且工作区干净 → 声明未变，跳过 bootstrap；任一不成立回退全量
+    # （宁可慢不可假绿）：-Full 强制 / 账本缺失损坏解析失败 / 有新 pull（HEAD 已变）/ 工作区有未提交改动。
+    param([switch]$ForceFull)
+    $reasons = @()
+    $fast = $false
+    if ($ForceFull) { $reasons += '-Full 强制全量' }
+    else {
+        $head = [string](git -C $repo rev-parse HEAD 2>$null)
+        $ledger = Get-WdcConvergenceLedger
+        if ($LASTEXITCODE -eq 0 -and $ledger -and $ledger -eq $head) {
+            $dirty = @(git -C $repo status --porcelain)
+            if ($dirty.Count -eq 0) { $fast = $true } else { $reasons += '工作区有未提交改动' }
+        } elseif (-not $ledger) {
+            $reasons += '收敛账本缺失/无效'
+        } else {
+            $reasons += 'HEAD 已前移（有新提交未收敛）'
+        }
+    }
+    return [pscustomobject]@{ Fast = $fast; Reasons = $reasons }
+}
+
 switch ($Command) {
     'status' {
         # 先算后印（cli-ux 工单02）：人读 step 序列与 -Json 单行出口共用同一批判定，防两路口径漂移
@@ -364,22 +387,12 @@ switch ($Command) {
         } else {
             Write-Step '仓库' 'OK' '已与 origin/main 一致（sync 无拉取）'
         }
-        # 快速路径判定（与 sync 同条件只读投影，dev-env/工单42）：账本 == HEAD 且工作区干净 → 跳过 bootstrap
-        $fast = $false; $reasons = @()
-        $head = [string](git -C $repo rev-parse HEAD 2>$null)
-        $ledger = Get-WdcConvergenceLedger
-        if ($LASTEXITCODE -eq 0 -and $ledger -and $ledger -eq $head) {
-            $dirty = @(git -C $repo status --porcelain)
-            if ($dirty.Count -eq 0) { $fast = $true } else { $reasons += '工作区有未提交改动' }
-        } elseif (-not $ledger) {
-            $reasons += '收敛账本缺失/无效'
-        } else {
-            $reasons += 'HEAD 已前移（有新提交未收敛）'
-        }
-        if ($fast) {
+        # 快速路径判定（dev-env/工单42）：与 sync 共读 Get-WdcSyncPlan 单一来源，只读投影同条件
+        $decision = Get-WdcSyncPlan -ForceFull:$Full
+        if ($decision.Fast) {
             Write-Step 'bootstrap' 'SKIP' '将走快速路径（账本 == HEAD 且工作区干净）——秒级，不弹 UAC（-Full 强制全量）'
         } else {
-            Write-Step 'bootstrap' 'PLAN' ('将全量 bootstrap（约分钟级，将请求一次 UAC）——原因：' + ($reasons -join '；'))
+            Write-Step 'bootstrap' 'PLAN' ('将全量 bootstrap（约分钟级，将请求一次 UAC）——原因：' + ($decision.Reasons -join '；'))
         }
         Write-Step 'verify' 'INFO' 'sync 收尾恒跑 verify -Quick（秒级）；三域漂移详查 wdc verify -Full；dotfiles 漂移分流 wdc triage'
         Write-Step '提示' 'INFO' '本投影只读零变更；实际收敛 wdc sync'
@@ -471,20 +484,14 @@ switch ($Command) {
         # 任一不成立 → 全量照旧（宁可慢不可假绿）：-Full 强制 / 账本缺失损坏解析失败（Get-WdcConvergenceLedger
         # 返回 $null）/ 有新 pull（HEAD 已变）/ 工作区有未提交改动（未提交的声明编辑不改 HEAD，
         # 只判账本会漏——脏树守卫一并兜住脚本侧未提交改动）。
-        $fast = $false
-        if (-not $Full) {
-            $head = [string](git -C $repo rev-parse HEAD)
-            $ledger = Get-WdcConvergenceLedger
-            if ($LASTEXITCODE -eq 0 -and $ledger -and $ledger -eq $head) {
-                $dirty = @(git -C $repo status --porcelain)
-                if ($dirty.Count -eq 0) { $fast = $true }
-            }
-        }
+        $decision = Get-WdcSyncPlan -ForceFull:$Full
+        $fast = $decision.Fast
 
         Write-Phase 'wdc sync · bootstrap'
         if ($fast) {
             Write-Step 'bootstrap' 'SKIP' '声明未变（收敛账本=HEAD、工作区干净）——快速路径跳过 bootstrap（-Full 可强制全量）'
         } else {
+            if ($decision.Reasons.Count -gt 0) { Write-Step '全量原因' 'INFO' ($decision.Reasons -join '；') }
             Write-Step '提示' 'INFO' 'bootstrap 即将开始，会请求一次 UAC 提权'
             # -SkipValidate：sync 走到 bootstrap 时必然 HEAD==origin/main（领先/分叉已退出）——
             # 同一 commit 的 validate 在 push 时 CI 已把关（dev-standard「CI 兜底」），本地 Stage 2 降级 SKIP（v070-parity/工单02）
