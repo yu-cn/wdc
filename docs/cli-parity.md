@@ -13,14 +13,14 @@
 | 命令 | wdc | ldc | 备注 |
 |------|-----|-----|------|
 | status | ✓（默认，裸命令同义） | ✓（默认，裸命令同义） | 机器可读出口见下 |
-| sync | ✓ `-Full` 强制全量 | ✓ `--full` 强制全量 | 快速路径两仓同构（wdc 工单42 / LDC ADR-0021） |
+| sync | ✓ `-Full` 强制全量 | ✓ 恒全量（`--full` 已废弃、保留为空操作） | wdc 走收敛账本快速路径（wdc 工单42）；ldc 快速路径已退役——一次性配置姿态下 sync 是罕见动作（LDC ADR-0026） |
 | verify | ✓ 默认 `-Quick`，`-Full` 全量 | ✓ 默认 `--quick`，`--full` 全量 | 旗标风格随各壳惯例（pwsh switch / GNU 长项） |
 | plan | ✓（sync 流投影） | ✓（安装面逐项投影） | 皆只读零变更、恒 exit 0 |
 | triage | ✓ | ✓ | dotfiles 落点漂移分流（交互式） |
 | audit | ✓ | ✓ | 清单准入对账（只读恒 exit 0） |
 | clean-legacy | ✓ `-Fix` 清理 SafeToFix 项 | —（无此面：vp 随航 ADR-0016 / wsl-comfort 一次性清档 ADR-0018 / 链接残形渲染期替换 ADR-0015——LDC 无版本残留清扫面，2026-11-22 1.0.0 定性） | 版本残留清扫（按签名不按版本；报告默认恒 exit 0，wdc exit-mechanism 工单02） |
 | upgrade-git | ✓ | — | Git for Windows 专用通道（坑14） |
-| exit | ✓ `-KeepTools` 状态退出；默认完整退出（`-Yes` 免确认；非交互且无 `-Yes` 自动降级为预演；`-WithWsl` WSL 平台层还原——.wslconfig 自动还原、wsl.conf 声明键保护摘除、发行版内只指路） | ✓ `--keep-tools` 状态退出；默认完整退出（`--yes` 免确认；非 tty 自动预演） | 一次性配置的退出面（wdc ADR-0010 / ldc ADR-0024：声明面全退数据面不动；各仓共享资源豁免与数据面红线见各自 ADR） |
+| exit | ✓ `-KeepTools` 状态退出；默认完整退出（`-Yes` 免确认；非交互且无 `-Yes` 自动降级为预演；`-WithWsl` WSL 平台层还原——.wslconfig 自动还原、wsl.conf 声明键保护摘除、发行版内只指路） | ✓ `--keep-tools` 状态退出；默认完整退出（`--yes` 免确认；非 tty 自动预演） | 一次性配置的退出面（wdc ADR-0010 / ldc ADR-0024：声明面全退数据面不动；ldc 的 apt 面只卸 root 阶段记账里的包——ldc ADR-0028，与 wdc 的 pre-install 快照同构语义；数据面红线见各自 ADR） |
 | log | ✓ `-Lines N` | ✓ `[N]` 位置参数 | wdc 强类型 / ldc 校验正整数 |
 | help | ✓ `help [命令]` | ✓ `help <topic>` | 总览或单命令详解 |
 | version | ✓ `-v/--version` | ✓ `-v/--version` | git describe |
