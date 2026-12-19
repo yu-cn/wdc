@@ -9,7 +9,9 @@
 
 ## [Unreleased]
 
-> 新人认知成本简化批（`onboarding-simplification/工单01–05`）：把「现在是什么」压成一页、给 ADR 加状态头、给工单号加命名空间、把两处手工同步的隐式契约升级成机器断言。续批：工单07 口径清尾；工单06 的 P2 四项已逐项裁定——归档分层改为档案索引、老签名分 `-Legacy` 档，命令面职责收敛与同源拷贝治理维持现状。无破坏性变更。
+## [1.3.0] - 2026-12-19
+
+> 新人认知成本简化批（`onboarding-simplification/工单01–05`）：把「现在是什么」压成一页、给 ADR 加状态头、给工单号加命名空间、把两处手工同步的隐式契约升级成机器断言。续批：工单07 口径清尾；工单06 的 P2 四项已逐项裁定——归档分层改为档案索引、老签名分 `-Legacy` 档，命令面职责收敛与同源拷贝治理维持现状。无破坏性变更。验证锚点：发版前全环 CI run 50473133040 十步全绿（bootstrap → 幂等重跑 → verify → 快照断言 → clean-legacy 零发现 → exit 全退 → 退了→装）；push 触发的 validate run 50473039558 与 dev-standard-guard 50471815238 亦绿。
 
 ### Added
 - **现行事实一页入口** `docs/state-of-the-union.md`（`onboarding-simplification/工单01`）：当前 3 个声明域、7 阶段、12 命令、机器状态面、双仓边界与 11 份 ADR 现状可直接一页读到；ADR 正文与修订标注属历史，遇冲突以该文 + 现行代码为准。11 份 ADR 各补「现行摘要」头（含 `Status: current/amended` 与修订标注索引），已失效段落就地标注，本体立场零删改
@@ -248,7 +250,8 @@
 ### Added
 - 开源基线（[v0.1.0](https://github.com/yu-cn/wdc/releases/tag/v0.1.0)）：MIT、README 门面化、CONTRIBUTING、fork 跟随指南；裸机入口降门槛（PowerShell 5.1 自举 PowerShell 7）；WSL 侧 Docker Engine 纳入默认；pre-commit 钩子接线 + verify 断言 + dotfiles 漂移即时提示；fresh-machine 手动冒烟工作流
 
-[Unreleased]: https://github.com/yu-cn/wdc/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/yu-cn/wdc/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/yu-cn/wdc/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/yu-cn/wdc/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/yu-cn/wdc/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/yu-cn/wdc/compare/v1.0.0...v1.0.1
