@@ -9,13 +9,11 @@
 
 ## [Unreleased]
 
-> 新人认知成本简化批（`onboarding-simplification/工单01–05`）：把「现在是什么」压成一页、给 ADR 加状态头、给工单号加命名空间、把两处手工同步的隐式契约升级成机器断言；结构性与跨仓改动另开票待定夺（工单06）。无破坏性变更。
+> 新人认知成本简化批（`onboarding-simplification/工单01–05`）：把「现在是什么」压成一页、给 ADR 加状态头、给工单号加命名空间、把两处手工同步的隐式契约升级成机器断言。续批：工单07 口径清尾；工单06 的 P2 四项已逐项裁定——归档分层改为档案索引、老签名分 `-Legacy` 档，命令面职责收敛与同源拷贝治理维持现状。无破坏性变更。
 
 ### Added
 - **现行事实一页入口** `docs/state-of-the-union.md`（`onboarding-simplification/工单01`）：当前 3 个声明域、7 阶段、12 命令、机器状态面、双仓边界与 11 份 ADR 现状可直接一页读到；ADR 正文与修订标注属历史，遇冲突以该文 + 现行代码为准。11 份 ADR 各补「现行摘要」头（含 `Status: current/amended` 与修订标注索引），已失效段落就地标注，本体立场零删改
 - **状态面登记表** `docs/machine-state.md` 与 `validate.ps1` 两道新断言（`onboarding-simplification/工单05`）：命令面 3 处解析姿势的词表一致性、状态面清单↔文档双向一致性——新增状态文件或改命令表忘同步，提交时即红；`validate.ps1` 节号重排为 1/8–8/8，仓内路径引用扫描拆到 `scripts/lib/repo-ref-guard.ps1`
-
-### Added
 - **`wdc clean-legacy -Legacy` 老签名档**（`onboarding-simplification/工单06` 裁定 #2，[ADR-0007 修订标注二](docs/adr/0007-removal-list-converge-only.md)）：WT fragments / vp 退役残留 / Cascadia per-user 字体三类 2026-10 退役机制的存量机残留，按显式开关纳入扫描与 `-Fix` 处置；默认只扫常驻五类，签名一条未删，外部 fork 旧机仍有清扫入口
 - **`.scratch/ARCHIVE.md` 档案索引**（`onboarding-simplification/工单06` 裁定 #1）：21 个特性域一览、活文档与史档分界、按 `<feature>/工单NN` 找票的路径，以及「不搬迁归档票」的跨仓规范理由；README 与现行事实入口加指针
 
