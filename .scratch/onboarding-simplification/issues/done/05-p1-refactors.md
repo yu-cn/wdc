@@ -28,3 +28,4 @@ Type: task
 
 - 2026-12-19（会话开票）：不动 `docs/cli-parity.md` 契约注释行与 12 命令表；新增断言只读，不生成文件、不写机器状态。
 - 2026-12-19（实施会话收口）：`ccbec17`（共读函数）、`d9932e0`（两道新断言 + guard 拆库 + 节号重排）、`8a187d9`（状态面登记表 + 白名单单一来源 + CI 去硬编码）。验证：`pwsh validate.ps1` 8 节全绿（命令面解析一致性 12 词、状态面登记 6 项双向一致、仓内路径引用 42 文件）；`wdc plan` 与 `wdc plan -Full` 只读实跑正常；`clean-legacy` 报告模式「发现 0 项」exit 0。未实测：CI runner 上的全环冒烟（`fresh-machine.yml` 快照断言改动）、存量机模板重渲染后的落点断言恢复。
+- 2026-12-19 续（CI 补验）：`fresh-machine.yml` 快照断言改动经 run 50454018790 例行腿实测通过（该腿 report success）；push 触发 validate run 50453912768、同源守护 run 50454835465 亦全绿。上条「未实测：CI runner 上的全环冒烟」中例行四腿已补验，「退了→装」重装腿按设计仅 full-loop dispatch 才跑，仍归发版前全环。

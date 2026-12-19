@@ -42,3 +42,4 @@
 ## 实录
 
 - 2026-12-19 会话：开票（`290716e`）与实施同会话；P0 四笔 `ae3176d`/`2ee8125`/`d479fe6`/`5c636c3`，P1 三笔 `ccbec17`/`d9932e0`/`8a187d9`。验证：`pwsh validate.ps1` 8 节全绿（含两道新断言）、全仓 markdown 断链 0、`wdc plan`/`plan -Full` 只读实跑、`clean-legacy` 报告 exit 0；未实测项与 P2 裁定归票 06 与各票 Comments。
+- 2026-12-19 续（CI 验证锚点）：push 触发的 validate run 50453912768 全绿；dev-standard-guard 手动 dispatch run 50454835465 全绿（三份同源拷贝零漂移）；fresh-machine 例行腿手动 dispatch run 50454018790 全绿（fresh clone → 5.1 入口 bootstrap → 幂等重跑 → verify → **改动过的 pre-install 快照断言** → clean-legacy 零发现 → exit 全退；「退了→装」按例行腿设计 skipped，全环腿归发版前）。真机未实测项仍以各票 Comments 为准。
