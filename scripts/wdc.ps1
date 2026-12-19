@@ -1,5 +1,5 @@
 #Requires -Version 7
-# wdc.ps1 — wdc 命令的唯一实现（工单 20：使用体验优化；2026-10-23 体验修订见工单20 补记）
+# wdc.ps1 — wdc 命令的唯一实现（dev-env/工单20：使用体验优化；2026-10-23 体验修订见dev-env/工单20 补记）
 # pwsh profile 与 Git Bash bashrc 只做薄包装转发到这里，逻辑单一来源，防两处漂移。
 # 输出复用 lib/common.ps1 的 Write-Phase/Write-Step，与 bootstrap/verify 同一观感。
 # 体验约定（业界对齐：jj 裸命令=只读状态、git/gh 裸命令不跑长操作）：
@@ -11,7 +11,7 @@
 #   wdc sync [-Full]    同步收敛：fetch → 落后则 pull（--ff-only）→ bootstrap → verify -Quick 收尾（会请求一次 UAC）；
 #                       已收敛且声明未变走快速路径跳过 bootstrap（秒级）；-Full 强制全量
 #   wdc verify [-Full]  机器断言；默认 -Quick 秒级，-Full 含三域漂移（约 3 分钟）
-#   wdc triage          dotfiles 落点漂移分流（工单 17 工具入口，交互式；ADR-0015 口径）
+#   wdc triage          dotfiles 落点漂移分流（dev-env/工单17 工具入口，交互式；ADR-0015 口径）
 #   wdc log [-Lines N]  最近一次 bootstrap 日志尾部（默认 40 行，连带提权子回合日志）
 #   wdc help [命令]     总览或单命令详解；-h/--help 同义；子命令后接 -h 出该命令详解
 #   wdc version         版本（git describe）；-v/--version 同义
@@ -43,7 +43,7 @@ $wdcCommands = 'status', 'sync', 'verify', 'plan', 'triage', 'audit', 'clean-leg
 # 报错/提示文案的命令列表一律由 $wdcCommands 动态拼（cli-ux 工单04：加命令只改这一处）
 $wdcCommandsDetail = @($wdcCommands | Where-Object { $_ -notin 'help', 'version' })
 
-# --- 子命令校验在仓库定位之前（工单29）：help/version 与友好报错不依赖 ~/.wdc 指针 ---
+# --- 子命令校验在仓库定位之前（dev-env/工单29）：help/version 与友好报错不依赖 ~/.wdc 指针 ---
 $script:SelfRepo = Split-Path $PSScriptRoot -Parent
 
 function Get-WdcVersion {
@@ -144,7 +144,7 @@ wdc plan — 干跑预演（只读，零变更）
     'sync' = @'
 wdc sync [-Full] — 更新/回归入口（手动，ADR-0009；会请求一次 UAC）
   顺序：fetch → 落后则 pull --ff-only（本地领先/分叉一律中止交人工）→ bootstrap → verify -Quick 收尾。
-  快速路径（工单42）：收敛账本（%LOCALAPPDATA%\wdc\converged.json，bootstrap 全量成功尾部写入）的
+  快速路径（dev-env/工单42）：收敛账本（%LOCALAPPDATA%\wdc\converged.json，bootstrap 全量成功尾部写入）的
   commit == 当前 HEAD 且工作区干净 → 跳过 bootstrap 只跑 verify -Quick，秒级完成；
   有新 pull、工作区有未提交改动、账本缺失/损坏/解析失败 → 全量 bootstrap 照旧
   （宁可慢不可假绿）。-Full 强制全量收敛。三域漂移详查：wdc verify -Full。
@@ -175,7 +175,7 @@ uv 遮蔽/符号链接/Cascadia/陈旧物/LDC 永远只报告（处置各有正�
 exit-mechanism 工单02；对账口径恒 exit 0（同 audit）。
 '@
     'upgrade-git' = @'
-wdc upgrade-git — Git for Windows 升级专用通道（坑14，工单43）
+wdc upgrade-git — Git for Windows 升级专用通道（坑14，dev-env/工单43）
   Git.Git 声明 useLatest：出新版后全量收敛即试图升级，而 agent 会话宿主即 Git Bash，
   安装器 in-use 检查必拦（/FORCECLOSEAPPLICATIONS 无效）→ Stage 3 cli-tools 域 FAIL。
   本命令登记 HIGHEST 一次性计划任务（2 分钟后起跑）执行 scripts/adhoc/git-upgrade-task.ps1：
@@ -248,7 +248,7 @@ function Get-LastBootstrapLog {
 }
 
 function Get-LastElevatedLog {
-    # 提权子回合并行日志（工单19）：bootstrap 汇总在 bootstrap-*.log，子回合明细在 elevated-*.log
+    # 提权子回合并行日志（dev-env/工单19）：bootstrap 汇总在 bootstrap-*.log，子回合明细在 elevated-*.log
     Get-ChildItem (Join-Path $repo 'logs') -Filter 'elevated-*.log' -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
 }
@@ -277,7 +277,7 @@ switch ($Command) {
         }
         $drift = @(Get-DotfilesMap | Where-Object { (Test-DotfileInSync -Source (Join-Path (Join-Path $repo 'dotfiles') $_.Source) -Target $_.Target) -ne 'ok' })
         $driftNames = @($drift | ForEach-Object { $_.Source })
-        # 首跑两件手工事的状态可见（工单29）：身份占位未填则「拒提交」护栏仍在；WSL 未启用/Ubuntu 未装则收敛未完成
+        # 首跑两件手工事的状态可见（dev-env/工单29）：身份占位未填则「拒提交」护栏仍在；WSL 未启用/Ubuntu 未装则收敛未完成
         $identityOk = Test-GitIdentityEffective
         $wslState = 'ok'
         # 提权上下文不再保守跳过（legacy-debt 工单07）：探测全走 Invoke-WslBounded 的临时文件捕获，
@@ -288,7 +288,7 @@ switch ($Command) {
         $lastLog = $null; $lastName = ''; $lastVerdict = ''
         $log = Get-LastBootstrapLog
         if ($log) {
-            # 判定行落点随流程而异：提权委托流的七阶段汇总在 elevated-*.log 收尾（工单19），-NoElevate 流在主日志
+            # 判定行落点随流程而异：提权委托流的七阶段汇总在 elevated-*.log 收尾（dev-env/工单19），-NoElevate 流在主日志
             # ——取两者中较新者搜判定；UAC 被取消等早退日志没有 bootstrap 汇总行，兜底显示最后一条判定行
             $verdictLog = $log
             $elog = Get-LastElevatedLog
@@ -300,7 +300,7 @@ switch ($Command) {
             $lastVerdict = if ($m) { $m.Line } else { '（无判定行）' }
         }
         if ($Json) {
-            # 单行紧凑 JSON（工单02）：键口径与 ldc status --json 对齐（docs/cli-parity.md）
+            # 单行紧凑 JSON（cli-ux-batch/工单02）：键口径与 ldc status --json 对齐（docs/cli-parity.md）
             $hints = @()
             if ($repoState -in 'ahead', 'behind', 'diverged') { $hints += 'wdc sync' }
             if ($repoState -eq 'fetch-unreachable') { $hints += '远端 fetch 未达——按缓存判读；wdc sync 会先验 fetch 再动' }
@@ -364,7 +364,7 @@ switch ($Command) {
         } else {
             Write-Step '仓库' 'OK' '已与 origin/main 一致（sync 无拉取）'
         }
-        # 快速路径判定（与 sync 同条件只读投影，工单42）：账本 == HEAD 且工作区干净 → 跳过 bootstrap
+        # 快速路径判定（与 sync 同条件只读投影，dev-env/工单42）：账本 == HEAD 且工作区干净 → 跳过 bootstrap
         $fast = $false; $reasons = @()
         $head = [string](git -C $repo rev-parse HEAD 2>$null)
         $ledger = Get-WdcConvergenceLedger
@@ -415,7 +415,7 @@ switch ($Command) {
     }
 
     'upgrade-git' {
-        # 坑14 通道（工单43）：agent 会话宿主即 Git Bash——安装器 in-use 检查必拦直接升级，
+        # 坑14 通道（dev-env/工单43）：agent 会话宿主即 Git Bash——安装器 in-use 检查必拦直接升级，
         # 走 HIGHEST 一次性计划任务脱离会话进程树；剧本本体 scripts/adhoc/git-upgrade-task.ps1
         Write-Phase 'wdc upgrade-git · Git for Windows 升级（坑14 计划任务通道）'
         $creator = Join-Path $repo 'scripts\adhoc\git-upgrade-task-creator.ps1'
@@ -467,7 +467,7 @@ switch ($Command) {
             Write-Step '仓库' 'CHANGED' "已拉取 $($ab[1]) 个提交"
         } else { Write-Step '仓库' 'OK' '已与 origin/main 一致' }
 
-        # 快速路径判定（工单42）：收敛账本 commit == 当前 HEAD 且工作区干净 → 声明未变，跳过 bootstrap。
+        # 快速路径判定（dev-env/工单42）：收敛账本 commit == 当前 HEAD 且工作区干净 → 声明未变，跳过 bootstrap。
         # 任一不成立 → 全量照旧（宁可慢不可假绿）：-Full 强制 / 账本缺失损坏解析失败（Get-WdcConvergenceLedger
         # 返回 $null）/ 有新 pull（HEAD 已变）/ 工作区有未提交改动（未提交的声明编辑不改 HEAD，
         # 只判账本会漏——脏树守卫一并兜住脚本侧未提交改动）。
@@ -487,12 +487,12 @@ switch ($Command) {
         } else {
             Write-Step '提示' 'INFO' 'bootstrap 即将开始，会请求一次 UAC 提权'
             # -SkipValidate：sync 走到 bootstrap 时必然 HEAD==origin/main（领先/分叉已退出）——
-            # 同一 commit 的 validate 在 push 时 CI 已把关（dev-standard「CI 兜底」），本地 Stage 2 降级 SKIP（工单02）
+            # 同一 commit 的 validate 在 push 时 CI 已把关（dev-standard「CI 兜底」），本地 Stage 2 降级 SKIP（v070-parity/工单02）
             & pwsh -NoProfile -File (Join-Path $repo 'bootstrap.ps1') -SkipValidate
             if ($LASTEXITCODE -ne 0) {
                 if ($LASTEXITCODE -eq 3) {
                     Write-Step 'bootstrap' 'FAIL' '已有一次收敛在跑（运行锁占用）——等当前收敛结束再 wdc sync'
-                    exit 1
+                    exit 3
                 }
                 Write-Step 'bootstrap' 'FAIL' '未全绿——最近日志尾部（完整见 logs/）'
                 $log = Get-LastBootstrapLog
@@ -503,13 +503,13 @@ switch ($Command) {
                     Write-Step '提权子回合尾部' 'INFO' $elog.FullName
                     Get-Content $elog.FullName -Tail 20 | ForEach-Object { Write-Host "  $_" -ForegroundColor DarkGray }
                 }
-                # 完成 BEL（工单06）：bootstrap 分钟级长操作失败更需要注意力回收
+                # 完成 BEL（cli-ux-batch/工单06）：bootstrap 分钟级长操作失败更需要注意力回收
                 [Console]::Write([char]7)
                 exit 1
             }
         }
 
-        Write-Phase 'wdc sync · verify（-Quick 收尾，工单02）'
+        Write-Phase 'wdc sync · verify（-Quick 收尾，v070-parity/工单02）'
         & pwsh -NoProfile -File (Join-Path $repo 'scripts\verify-machine.ps1') -Quick
         $code = $LASTEXITCODE
         Write-Phase 'wdc sync · 汇总'
