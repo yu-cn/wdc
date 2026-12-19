@@ -14,7 +14,7 @@ try {
 $failCount = 0
 
 # --- 1. winget configuration 逐份校验 ---
-Write-Phase 'Validate 1/8 - winget 配置校验'
+Write-Phase 'Validate 1/9 - winget 配置校验'
 $configDir = Join-Path $PSScriptRoot 'configs'
 $configFiles = @(Get-ChildItem $configDir -Filter '*.winget' -ErrorAction SilentlyContinue)
 if ($configFiles.Count -eq 0) {
@@ -49,7 +49,7 @@ foreach ($f in $configFiles) {
 }
 
 # --- 2. PowerShell 脚本静态检查 ---
-Write-Phase 'Validate 2/8 - 脚本静态检查'
+Write-Phase 'Validate 2/9 - 脚本静态检查'
 $scriptFiles = @()
 $scriptFiles += (Get-ChildItem (Join-Path $PSScriptRoot 'scripts') -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue)
 foreach ($rootScript in 'bootstrap.ps1', 'bootstrap-main.ps1') {
@@ -91,7 +91,7 @@ foreach ($f in $scriptFiles) {
 
 # --- 3. CLI parity 契约断言（cli-ux/工单07）：实现命令表 == docs/cli-parity.md 契约注释行 ---
 # 双仓同源契约（主作者位 LDC）由 dev-standard-guard 周检文件一致性；本断言把「改实现忘改契约」提前到提交时
-Write-Phase 'Validate 3/8 - CLI parity 契约断言'
+Write-Phase 'Validate 3/9 - CLI parity 契约断言'
 $wdcScriptPath = Join-Path $PSScriptRoot 'scripts\wdc.ps1'
 $parityDocPath = Join-Path $PSScriptRoot 'docs\cli-parity.md'
 $mImpl = [regex]::Match((Get-Content $wdcScriptPath -Raw), '(?m)^\s*\$wdcCommands\s*=\s*(.+?)\s*$')
@@ -109,7 +109,7 @@ if ($mImpl.Success -and $mContract.Success -and ($implCmds -join ' ') -eq ($cont
 # $wdcCommands 是单一来源，但被 3 处正则各解析一遍：validate 契约断言（上节）、pwsh profile 的 Tab 补全、
 # Git Bash bashrc 的 Tab 补全（sed 取赋值行）。本断言复刻后两种姿势并与实现词表比对——
 # 防「改实现忘改解析姿势」的静默漂移；断的是解析契约，不改命令表、不写文件。
-Write-Phase 'Validate 4/8 - 命令面解析一致性断言'
+Write-Phase 'Validate 4/9 - 命令面解析一致性断言'
 $cmdLine = @(Get-Content $wdcScriptPath | Where-Object { $_ -match '^\$wdcCommands\s*=' })
 $profileRx = [regex]::Match((Get-Content $wdcScriptPath -Raw), '(?m)^\s*\$wdcCommands\s*=\s*(.+?)\s*$')
 $profileCmds = @([regex]::Matches($profileRx.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
@@ -126,7 +126,7 @@ if ($cmdParsersOk) {
 
 # --- 5. 仓内路径引用断言（legacy-debt/工单06）---
 # 扫描实现拆到 scripts/lib/repo-ref-guard.ps1（onboarding-simplification/工单05）；此处只读结果并计入 failCount。
-Write-Phase 'Validate 5/8 - 仓内路径引用断言'
+Write-Phase 'Validate 5/9 - 仓内路径引用断言'
 . (Join-Path $PSScriptRoot 'scripts/lib/repo-ref-guard.ps1')
 
 $pathRef = Get-WdcDanglingRepoPathRef -RepoRoot $PSScriptRoot
@@ -143,7 +143,7 @@ if ($pathRef.Findings.Count -eq 0) {
 # --- 6. 状态面登记一致性断言（onboarding-simplification/工单05）---
 # lib/state-registry.ps1 是「哪些名字属状态目录已知物」的声明面，docs/machine-state.md 是说明面。
 # 双向核对，防「新增状态文件忘同步清单/文档」（漏登 cli.json 曾被 run 44925436956 防回归腿抓住）。
-Write-Phase 'Validate 6/8 - 状态面登记一致性断言'
+Write-Phase 'Validate 6/9 - 状态面登记一致性断言'
 . (Join-Path $PSScriptRoot 'scripts/lib/state-registry.ps1')
 $stateNames = @(Get-WdcKnownStateNames)
 $stateDoc = Get-Content (Join-Path $PSScriptRoot 'docs\machine-state.md') -Raw
@@ -163,7 +163,7 @@ if ($missingInDoc.Count -eq 0 -and $missingInRegistry.Count -eq 0) {
 # Install-WslConfig 曾在每次重渲染时无条件覆盖 .bak（首次渲染前的原文件备份被 WDC 自己的旧渲染物顶掉）；
 # fresh-machine 冒烟只走「首渲染 + 幂等跳过」，覆盖不到「已有落点再重渲染」。单测在 %TEMP% 沙箱里起子 pwsh 跑，
 # 不碰真实落点；退出码 2 = 沙箱护栏未过，同样计红（宁可红也不让它在真实 HOME 下动手）
-Write-Phase 'Validate 7/8 - .wslconfig 备份语义单测'
+Write-Phase 'Validate 7/9 - .wslconfig 备份语义单测'
 $wslcfgTest = Join-Path $PSScriptRoot 'scripts\lib\test-wslconfig-backup.ps1'
 $wslcfgOut = @(& pwsh -NoProfile -File $wslcfgTest *>&1 | ForEach-Object { "$_" })
 $wslcfgCode = $LASTEXITCODE
@@ -175,11 +175,41 @@ if ($wslcfgCode -eq 0) {
     $failCount++
 }
 
-# --- 8. bash 脚本静态检查（WSL shellcheck，dev-env/工单34）---
+# --- 8. 现行事实入口一致性断言（onboarding-simplification/工单06 裁定批后续）---
+# docs/state-of-the-union.md 是「现在是什么」的唯一入口；本断言核对其中的结构化数字与实现一致，
+# 防这一页退化成又一份需要读修订标注才能判断的史档（wdc-archive-governance-trap 的机器关卡）。
+Write-Phase 'Validate 8/9 - 现行事实入口一致性断言'
+$sotu = Get-Content (Join-Path $PSScriptRoot 'docs\state-of-the-union.md') -Raw
+$claims = @(
+    @{ Name = 'winget 域'; Pattern = '(\d+) 个 winget 域'; Actual = @(Get-ChildItem (Join-Path $PSScriptRoot 'configs') -Filter '*.winget').Count },
+    @{ Name = '阶段';     Pattern = '\| (\d+) 阶段 \|';   Actual = @(Select-String -Path (Join-Path $PSScriptRoot 'bootstrap-main.ps1') -Pattern "Invoke-Stage 'Stage").Count },
+    @{ Name = '命令';     Pattern = '(\d+) 个子命令';     Actual = $implCmds.Count },
+    @{ Name = 'ADR';      Pattern = '(\d+) 份 ADR';       Actual = @(Get-ChildItem (Join-Path $PSScriptRoot 'docs\adr') -Filter '*.md').Count }
+)
+$sotuDrift = @()
+foreach ($c in $claims) {
+    $m = [regex]::Match($sotu, $c.Pattern)
+    $declared = if ($m.Success) { $m.Groups[1].Value } else { '未声明' }
+    if (-not $m.Success -or [int]$m.Groups[1].Value -ne $c.Actual) {
+        $sotuDrift += "$($c.Name)：文档「$declared」≠ 实现 $($c.Actual)"
+    }
+}
+# ADR 现行摘要头齐备（onboarding-simplification/工单01 产物，防回退）
+$adrHeaders = @(Get-ChildItem (Join-Path $PSScriptRoot 'docs\adr') -Filter '*.md' |
+    Where-Object { (Get-Content $_.FullName -Raw) -match '现行摘要' }).Count
+if ($adrHeaders -ne $claims[3].Actual) { $sotuDrift += "ADR 现行摘要头：$adrHeaders ≠ $($claims[3].Actual)" }
+if ($sotuDrift.Count -eq 0) {
+    Write-Step '现行事实入口一致性' 'OK' "$(($claims[0].Actual)) 域 / $(($claims[1].Actual)) 阶段 / $(($claims[2].Actual)) 命令 / $(($claims[3].Actual)) 份 ADR（含状态头）与实现一致"
+} else {
+    Write-Step '现行事实入口一致性' 'FAIL' (($sotuDrift -join '；') + '——改实现须同批改 docs/state-of-the-union.md')
+    $failCount++
+}
+
+# --- 9. bash 脚本静态检查（WSL shellcheck，dev-env/工单34）---
 # bash -n 只保语法，shellcheck 才抓语义坑（dev-env/工单32 实录：rev-list 输出 TAB 分隔被按空格切分，bash -n 全绿放行）。
 # 关卡设在 WSL 侧（shellcheck 由 LDC cli-tools.pkg 装进发行版）：无 WSL/Ubuntu（CI runner）或
 # shellcheck 未就位（LDC 接管前的旧机）→ SKIP 不拦；调用走 Invoke-WslBounded（坑①纪律）
-Write-Phase 'Validate 8/8 - bash 脚本静态检查（WSL shellcheck）'
+Write-Phase 'Validate 9/9 - bash 脚本静态检查（WSL shellcheck）'
 $bashFiles = @(Get-ChildItem (Join-Path $PSScriptRoot 'scripts\wsl') -Filter '*.sh' -ErrorAction SilentlyContinue)
 if ((Get-WslDistros) -notcontains 'Ubuntu') {
     Write-Step 'WSL shellcheck' 'SKIP' 'Ubuntu 未就位（发行版内 bash 脚本的把关在 WSL 侧）'
