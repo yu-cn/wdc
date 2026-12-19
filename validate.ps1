@@ -14,7 +14,7 @@ try {
 $failCount = 0
 
 # --- 1. winget configuration 逐份校验 ---
-Write-Phase 'Validate 1/3 - winget 配置校验'
+Write-Phase 'Validate 1/8 - winget 配置校验'
 $configDir = Join-Path $PSScriptRoot 'configs'
 $configFiles = @(Get-ChildItem $configDir -Filter '*.winget' -ErrorAction SilentlyContinue)
 if ($configFiles.Count -eq 0) {
@@ -49,7 +49,7 @@ foreach ($f in $configFiles) {
 }
 
 # --- 2. PowerShell 脚本静态检查 ---
-Write-Phase 'Validate 2/3 - 脚本静态检查'
+Write-Phase 'Validate 2/8 - 脚本静态检查'
 $scriptFiles = @()
 $scriptFiles += (Get-ChildItem (Join-Path $PSScriptRoot 'scripts') -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue)
 foreach ($rootScript in 'bootstrap.ps1', 'bootstrap-main.ps1') {
@@ -89,7 +89,7 @@ foreach ($f in $scriptFiles) {
     }
 }
 
-# --- 2.5 CLI parity 契约断言（cli-ux 工单07）：实现命令表 == docs/cli-parity.md 契约注释行 ---
+# --- 3. CLI parity 契约断言（cli-ux/工单07）：实现命令表 == docs/cli-parity.md 契约注释行 ---
 # 双仓同源契约（主作者位 LDC）由 dev-standard-guard 周检文件一致性；本断言把「改实现忘改契约」提前到提交时
 $wdcScriptPath = Join-Path $PSScriptRoot 'scripts\wdc.ps1'
 $parityDocPath = Join-Path $PSScriptRoot 'docs\cli-parity.md'
@@ -104,84 +104,27 @@ if ($mImpl.Success -and $mContract.Success -and ($implCmds -join ' ') -eq ($cont
     $failCount++
 }
 
-# --- 2.6 仓内路径引用断言（legacy-debt 工单06）---
-# 机制退役漏清三起同根——6578fef 留下 configs/vp-version 规则、2f7c51f 基线路径没跟上迁址、bef1b63 断言读已删清单：
-# 退役靠人脑做引用清扫、没有机器关卡。本断言把「字面路径指向不存在的仓内文件」提前到提交时。
-# 口径从严防误报（pre-commit 是硬关，噪声即负担）：
-#   - .ps1 经解析器只取字符串字面量——here-string 的帮助文案与含变量的可展开串不进断言面
-#   - 仅认首段为仓内顶级入口（按相对仓库根解）、或以 ../ 起头（按相对脚本目录解）的字面量
-#   - .sh / .yml / .winget / .gitattributes / dotfiles 文本模板取非注释行里的路径记号
-#   - .md 不进断言面：ADR 与协作文档按设计保留史档性引用；*.log 运行期产物同理
-function Get-WdcDanglingRepoPathRef {
-    param([Parameter(Mandatory)][string]$RepoRoot)
-    $top = @('configs', 'scripts', 'dotfiles', 'docs', '.github', '.githooks', 'bootstrap.ps1', 'bootstrap-main.ps1', 'validate.ps1')
-    $topAlt = ($top | ForEach-Object { [regex]::Escape($_) }) -join '|'
-    # 路径记号：顶级入口起头、前面不紧挨路径字符（排除 $repo/scripts/… 这类拼接前缀——真路径由运行时决定）
-    $tokenRx = [regex]::new("(?<![A-Za-z0-9_\-./])((?:$topAlt)(?:/[A-Za-z0-9_.\-]+)*/?)")
-    $findings = [System.Collections.Generic.List[object]]::new()
-    $scanned = 0
-
-    # 运行期产物不是仓内文件面：*.log 被 .gitignore 盲吞（坑18），脚本里的日志路径字面量天然不存在于仓库
-    function Test-RuntimeArtifact([string]$Path) { return $Path.EndsWith('.log', [System.StringComparison]::OrdinalIgnoreCase) }
-
-    # 字面量是否指向存在的仓内路径；不是路径形态则 $true（不构成发现）
-    function Test-RepoPathLiteral([string]$Text, [string]$ScriptDir) {
-        $n = $Text.Trim() -replace '\\', '/'
-        if (-not $n -or $n -match '[\s$*?{}<>|:()\[\]^+"'',;=@!%~`]') { return $true }
-        if (Test-RuntimeArtifact $n) { return $true }
-        $relative = $n.StartsWith('../') -or $n -eq '..'
-        $first = ($n.TrimEnd('/') -split '/')[0]
-        if (-not $relative -and $top -notcontains $first) { return $true }
-        $base = if ($relative) { $ScriptDir } else { $RepoRoot }
-        if (-not $base) { return $true }
-        $full = [System.IO.Path]::GetFullPath((Join-Path $base $n.TrimEnd('/')))
-        $under = $full -eq $RepoRoot -or $full.StartsWith($RepoRoot.TrimEnd('\') + '\', [System.StringComparison]::OrdinalIgnoreCase)
-        if (-not $under) { return $true }   # 解到仓库之外——机器本地路径，非本断言的事
-        return (Test-Path -LiteralPath $full)
-    }
-
-    $psFiles = @(Get-ChildItem (Join-Path $RepoRoot 'scripts') -Filter '*.ps1' -Recurse -ErrorAction SilentlyContinue)
-    foreach ($rootScript in 'bootstrap.ps1', 'bootstrap-main.ps1', 'validate.ps1') {
-        $p = Join-Path $RepoRoot $rootScript
-        if (Test-Path -LiteralPath $p) { $psFiles += Get-Item -LiteralPath $p }
-    }
-    foreach ($f in $psFiles) {
-        $tokens = $null; $errors = $null
-        $ast = [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors)
-        $scanned++
-        $literals = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.StringConstantExpressionAst] -and $n.StringConstantType -in 'SingleQuoted', 'DoubleQuoted' }, $true)
-        foreach ($s in $literals) {
-            if (-not (Test-RepoPathLiteral -Text $s.Value -ScriptDir $f.DirectoryName)) {
-                $findings.Add([pscustomobject]@{ File = $f.FullName; Ref = ($s.Value -replace '\\', '/'); Line = $s.Extent.StartLineNumber })
-            }
-        }
-    }
-
-    $textFiles = @()
-    foreach ($dir in (Join-Path $RepoRoot 'scripts\wsl'), (Join-Path $RepoRoot '.github\workflows')) {
-        $textFiles += @(Get-ChildItem $dir -Include '*.sh', '*.yml' -Recurse -ErrorAction SilentlyContinue)
-    }
-    $textFiles += @(Get-ChildItem (Join-Path $RepoRoot 'configs') -Filter '*.winget' -ErrorAction SilentlyContinue)
-    $textFiles += @(Get-ChildItem (Join-Path $RepoRoot 'dotfiles') -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -notin '.ico', '.gif' })
-    if (Test-Path -LiteralPath (Join-Path $RepoRoot '.gitattributes')) { $textFiles += Get-Item -LiteralPath (Join-Path $RepoRoot '.gitattributes') }
-    foreach ($f in $textFiles) {
-        $scanned++
-        $ln = 0
-        foreach ($line in (Get-Content -LiteralPath $f.FullName)) {
-            $ln++
-            if ($line -match '^\s*#') { continue }            # 整行注释
-            $code = ($line -replace '\s#.*$', '') -replace '\\', '/'   # 行尾注释之后才是代码
-            foreach ($m in $tokenRx.Matches($code)) {
-                $n = $m.Groups[1].Value.TrimEnd('/')
-                if (($n -split '/') -contains '' -or (Test-RuntimeArtifact $n)) { continue }
-                if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot $n))) {
-                    $findings.Add([pscustomobject]@{ File = $f.FullName; Ref = $n; Line = $ln })
-                }
-            }
-        }
-    }
-    return [pscustomobject]@{ Findings = $findings.ToArray(); Scanned = $scanned }
+# --- 4. 命令面解析一致性断言（onboarding-simplification/工单05）---
+# $wdcCommands 是单一来源，但被 3 处正则各解析一遍：validate 契约断言（上节）、pwsh profile 的 Tab 补全、
+# Git Bash bashrc 的 Tab 补全（sed 取赋值行）。本断言复刻后两种姿势并与实现词表比对——
+# 防「改实现忘改解析姿势」的静默漂移；断的是解析契约，不改命令表、不写文件。
+$cmdLine = @(Get-Content $wdcScriptPath | Where-Object { $_ -match '^\$wdcCommands\s*=' })
+$profileRx = [regex]::Match((Get-Content $wdcScriptPath -Raw), '(?m)^\s*\$wdcCommands\s*=\s*(.+?)\s*$')
+$profileCmds = @([regex]::Matches($profileRx.Groups[1].Value, "'([^']+)'") | ForEach-Object { $_.Groups[1].Value })
+# bashrc 姿势：sed 只认行首 `$wdcCommands = `，随后 tr -d "'" 与 tr ',' ' ' 后按空白切分
+$bashrcCmds = @(($cmdLine -replace '^\$wdcCommands\s*=\s*', '') -replace "'", '' -split '[, ]+' | Where-Object { $_ })
+$cmdParsersOk = ($cmdLine.Count -eq 1) -and ($cmdLine[0] -match '^\$wdcCommands = ') -and
+    ($profileCmds -join ' ') -eq ($implCmds -join ' ') -and ($bashrcCmds -join ' ') -eq ($implCmds -join ' ')
+if ($cmdParsersOk) {
+    Write-Step '命令面解析一致性（3 处解析姿势）' 'OK' "$($implCmds.Count) 个命令词表一致"
+} else {
+    Write-Step '命令面解析一致性（3 处解析姿势）' 'FAIL' "实现「$($implCmds -join ' ')」/ profile「$($profileCmds -join ' ')」/ bashrc「$($bashrcCmds -join ' ')」——改命令表须同批核对三处解析姿势"
+    $failCount++
 }
+
+# --- 5. 仓内路径引用断言（legacy-debt/工单06）---
+# 扫描实现拆到 scripts/lib/repo-ref-guard.ps1（onboarding-simplification/工单05）；此处只读结果并计入 failCount。
+. (Join-Path $PSScriptRoot 'scripts/lib/repo-ref-guard.ps1')
 
 $pathRef = Get-WdcDanglingRepoPathRef -RepoRoot $PSScriptRoot
 if ($pathRef.Findings.Count -eq 0) {
@@ -194,7 +137,25 @@ if ($pathRef.Findings.Count -eq 0) {
     $failCount++
 }
 
-# --- 2.7 .wslconfig 备份语义单测（wsl-tuning 工单04）---
+# --- 6. 状态面登记一致性断言（onboarding-simplification/工单05）---
+# lib/state-registry.ps1 是「哪些名字属状态目录已知物」的声明面，docs/machine-state.md 是说明面。
+# 双向核对，防「新增状态文件忘同步清单/文档」（漏登 cli.json 曾被 run 44925436956 防回归腿抓住）。
+. (Join-Path $PSScriptRoot 'scripts/lib/state-registry.ps1')
+$stateNames = @(Get-WdcKnownStateNames)
+$stateDoc = Get-Content (Join-Path $PSScriptRoot 'docs\machine-state.md') -Raw
+# 只取「状态文件」节的表格：第一列恰为代码跨度的行 = 状态目录已知物登记行（其余行带说明文字或路径形态）
+$stateSection = [regex]::Match($stateDoc, '(?s)## 状态文件(.*?)## 进程/任务/日志面').Groups[1].Value
+$docNames = @([regex]::Matches($stateSection, '(?m)^\|\s*`([^`]+)`\s*\|') | ForEach-Object { $_.Groups[1].Value })
+$missingInDoc = @($stateNames | Where-Object { $docNames -notcontains $_ })
+$missingInRegistry = @($docNames | Where-Object { $stateNames -notcontains $_ })
+if ($missingInDoc.Count -eq 0 -and $missingInRegistry.Count -eq 0) {
+    Write-Step '状态面登记（清单 ↔ 文档）' 'OK' "$($stateNames.Count) 项已知物双向一致"
+} else {
+    Write-Step '状态面登记（清单 ↔ 文档）' 'FAIL' "文档未登记：$($missingInDoc -join ', ')；清单未登记：$($missingInRegistry -join ', ')——新状态文件须同批改 lib/state-registry.ps1、docs/machine-state.md 与 docs/state-of-the-union.md"
+    $failCount++
+}
+
+# --- 7. .wslconfig 备份语义单测（wsl-tuning/工单04）---
 # Install-WslConfig 曾在每次重渲染时无条件覆盖 .bak（首次渲染前的原文件备份被 WDC 自己的旧渲染物顶掉）；
 # fresh-machine 冒烟只走「首渲染 + 幂等跳过」，覆盖不到「已有落点再重渲染」。单测在 %TEMP% 沙箱里起子 pwsh 跑，
 # 不碰真实落点；退出码 2 = 沙箱护栏未过，同样计红（宁可红也不让它在真实 HOME 下动手）
@@ -209,11 +170,11 @@ if ($wslcfgCode -eq 0) {
     $failCount++
 }
 
-# --- 3. bash 脚本静态检查（WSL shellcheck，dev-env/工单34）---
+# --- 8. bash 脚本静态检查（WSL shellcheck，dev-env/工单34）---
 # bash -n 只保语法，shellcheck 才抓语义坑（dev-env/工单32 实录：rev-list 输出 TAB 分隔被按空格切分，bash -n 全绿放行）。
 # 关卡设在 WSL 侧（shellcheck 由 LDC cli-tools.pkg 装进发行版）：无 WSL/Ubuntu（CI runner）或
 # shellcheck 未就位（LDC 接管前的旧机）→ SKIP 不拦；调用走 Invoke-WslBounded（坑①纪律）
-Write-Phase 'Validate 3/3 - bash 脚本静态检查（WSL shellcheck）'
+Write-Phase 'Validate 8/8 - bash 脚本静态检查（WSL shellcheck）'
 $bashFiles = @(Get-ChildItem (Join-Path $PSScriptRoot 'scripts\wsl') -Filter '*.sh' -ErrorAction SilentlyContinue)
 if ((Get-WslDistros) -notcontains 'Ubuntu') {
     Write-Step 'WSL shellcheck' 'SKIP' 'Ubuntu 未就位（发行版内 bash 脚本的把关在 WSL 侧）'
