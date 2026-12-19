@@ -1,6 +1,6 @@
 # 04 技能模板零实例段清尾与标签词表口径
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -22,3 +22,4 @@ Type: task
 ## Comments
 
 - 2026-12-19（会话开票）：只删零实例段，不动 AGENTS 指向的四条契约与协作规矩。
+- 2026-12-19（实施会话收口）：`2ee8125` 删 Wayfinding 段、多上下文结构与「事件溯源订单」示例；`domain.md` 收窄单一上下文（`ae3176d`）；五标签补注 `done`/`wontfix` 终态。验证：模板占位文 grep 零命中，`pwsh validate.ps1` 全绿。

@@ -1,6 +1,6 @@
 # 02 口径清尾：过期注释、失效链接、编号、退出码、票面
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -24,3 +24,4 @@ Type: task
 ## Comments
 
 - 2026-12-19（会话开票）：`docs/cli-parity.md` 是 LDC 主作者位同源拷贝，本票只改 WDC 实现侧令其兑现契约，不改契约文本。
+- 2026-12-19（实施会话收口）：`2ee8125`（坑4 口径）、`d479fe6`（exit 3）、`5c636c3`（过期注释/5 条链接/票面补注）分笔落地；全仓 markdown 链接扫描 0 断链，`pwsh validate.ps1` 全绿。未实测：`wdc sync` 锁占用真机分支（需并发收敛会话才能触发），退出码改动按契约文本核对。

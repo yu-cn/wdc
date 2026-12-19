@@ -1,6 +1,6 @@
 # 03 工单引用全限定规矩与存量回填
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -21,3 +21,4 @@ Type: task
 ## Comments
 
 - 2026-12-19（会话开票）：纯注释/文档文本，零行为变更；回填错标会比裸号更有害，故从严。
+- 2026-12-19（实施会话收口）：规矩入 `2ee8125`；`5c636c3`/`d479fe6` 回填活代码与活文档共 101 处（引入提交 `git blame` + commit subject 判定，异常表逐项核对）。2 处判不准归属的裸号按 fail-safe 保留：`dotfiles/windows/pwsh-profile.ps1:22`（工单15 族）、`scripts/exit-wdc.ps1:219`（工单03 CI 死因）。`CHANGELOG.md` 既定格式、ADR 正文与归档票不回填。

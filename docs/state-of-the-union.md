@@ -29,7 +29,7 @@
 | 全局互斥体 `Global\WdcBootstrap`、任务 `WdcBootstrapResume` / `WDC-GitUpgrade-*` | bootstrap / 升级通道 | 自清；`wdc clean-legacy` 按签名扫死任务 |
 | `logs/bootstrap-*.log`、`logs/elevated-*.log` | bootstrap 主回合 / 提权子回合 | `wdc log`、status 判定行；被 `.gitignore` 盲吞，不入仓 |
 
-新增状态文件须同批更新 `scripts/clean-legacy.ps1` 的已知物清单与本文；登记表的完整版见 [`docs/machine-state.md`](machine-state.md)。
+新增状态文件须同批更新 `scripts/lib/state-registry.ps1` 的已知物清单、[`docs/machine-state.md`](machine-state.md) 登记表与本文（`validate.ps1` 有双向一致性断言）；`clean-legacy.ps1` 只共读该清单。
 
 ## 三、决策面（11 份 ADR 的现行状态）
 

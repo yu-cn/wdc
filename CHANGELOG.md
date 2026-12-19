@@ -9,6 +9,23 @@
 
 ## [Unreleased]
 
+> 新人认知成本简化批（`onboarding-simplification/工单01–05`）：把「现在是什么」压成一页、给 ADR 加状态头、给工单号加命名空间、把两处手工同步的隐式契约升级成机器断言；结构性与跨仓改动另开票待定夺（工单06）。无破坏性变更。
+
+### Added
+- **现行事实一页入口** `docs/state-of-the-union.md`（`onboarding-simplification/工单01`）：当前 3 个声明域、7 阶段、12 命令、机器状态面、双仓边界与 11 份 ADR 现状可直接一页读到；ADR 正文与修订标注属历史，遇冲突以该文 + 现行代码为准。11 份 ADR 各补「现行摘要」头（含 `Status: current/amended` 与修订标注索引），已失效段落就地标注，本体立场零删改
+- **状态面登记表** `docs/machine-state.md` 与 `validate.ps1` 两道新断言（`onboarding-simplification/工单05`）：命令面 3 处解析姿势的词表一致性、状态面清单↔文档双向一致性——新增状态文件或改命令表忘同步，提交时即红；`validate.ps1` 节号重排为 1/8–8/8，仓内路径引用扫描拆到 `scripts/lib/repo-ref-guard.ps1`
+
+### Changed
+- **工单号全限定**（`onboarding-simplification/工单03`）：代码注释与活文档 101 处裸 `工单NN` 回填 `<feature>/工单NN`，规矩写入 `docs/agents/collaboration.md`（判不准归属保留裸号不猜）；`CHANGELOG.md` 既定格式、ADR 正文与 `.scratch/` 归档票属史档不回填。此前「工单07」在四个特性域各有所指
+- **快速路径判定单一来源**（`onboarding-simplification/工单05`）：`wdc plan` 投影与 `wdc sync` 实跑共读 `Get-WdcSyncPlan`，不再各判一遍；`plan -Full` 如实投影强制全量，`sync` 走全量时打印原因
+- `clean-legacy` 的状态目录已知物白名单改共读 `scripts/lib/state-registry.ps1`（新状态文件先改一张清单）；`fresh-machine.yml` 的 pre-install 快照断言不再硬编码 15 个 keyPath，改为从声明文件运行时算唯一数
+- `docs/agents/` 三份技能契约清尾（`onboarding-simplification/工单04`）：删零实例的 Wayfinding / 多上下文 / 「事件溯源订单」模板段，`domain.md` 收窄到单一上下文并纳入现行事实入口，五标签词表补注 `done` / `wontfix` 终态口径
+- **存量机影响**：`dotfiles/windows/pwsh-profile.ps1` 的注释有变——下次 `wdc sync` 重渲染一次（纯文本更新免 `.bak`），重渲染前 `wdc verify` 该落点断言会 FAIL；`configs/cli-tools.winget` 头注释变更不影响声明语义，机器状态与工具清单零改动
+
+### Fixed
+- `wdc sync` 运行锁占用时改为 `exit 3`，兑现帮助文本与 `docs/cli-parity.md` 既有契约宣称的「3 = 收敛锁占用」（此前被吞成 1）
+- 口径清尾（`onboarding-simplification/工单02`）：`scripts/verify-machine.ps1` 的「Stage 6」订正为 Stage 7/7；坑4 的 winget 漂移判定改为只看退出码；ADR-0007 两处失效陈述加「已不现行」标注；5 条归档后失效的 markdown 链接修复；`README.md` 裸 `ADR-0015` 补 LDC 限定；唯一未归档票补事实自查注记（不代主人定夺）
+
 ## [1.2.0] - 2026-12-12
 
 > Windows 语言环境 UTF-8 声明化（[ADR-0011](docs/adr/0011-windows-utf8-declared.md)，win-utf8 工单01）：把 Python 默认 UTF-8 读写与交互式 pwsh 的 UTF-8 捕获面纳入声明、验收与退出三段生命周期，系统代码页保持 936 不动；无破坏性变更。验证锚点：全环 CI run 48829061809 九腿全绿（bootstrap → 幂等重跑 → verify → 快照断言 → clean-legacy 零发现 → exit 全退 → 退了→装），push 触发的 validate run 48826668710 亦绿。

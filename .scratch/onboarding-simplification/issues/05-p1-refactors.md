@@ -1,6 +1,6 @@
 # 05 P1 四项小重构：共读函数、契约断言、guard 拆库、状态面登记
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -27,3 +27,4 @@ Type: task
 ## Comments
 
 - 2026-12-19（会话开票）：不动 `docs/cli-parity.md` 契约注释行与 12 命令表；新增断言只读，不生成文件、不写机器状态。
+- 2026-12-19（实施会话收口）：`ccbec17`（共读函数）、`d9932e0`（两道新断言 + guard 拆库 + 节号重排）、`8a187d9`（状态面登记表 + 白名单单一来源 + CI 去硬编码）。验证：`pwsh validate.ps1` 8 节全绿（命令面解析一致性 12 词、状态面登记 6 项双向一致、仓内路径引用 42 文件）；`wdc plan` 与 `wdc plan -Full` 只读实跑正常；`clean-legacy` 报告模式「发现 0 项」exit 0。未实测：CI runner 上的全环冒烟（`fresh-machine.yml` 快照断言改动）、存量机模板重渲染后的落点断言恢复。

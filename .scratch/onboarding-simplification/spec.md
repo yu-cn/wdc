@@ -41,4 +41,4 @@
 
 ## 实录
 
-- 2026-12-19 会话：开票与实施同会话；验证锚点、未实测项与裁定记各票 Comments。
+- 2026-12-19 会话：开票（`290716e`）与实施同会话；P0 四笔 `ae3176d`/`2ee8125`/`d479fe6`/`5c636c3`，P1 三笔 `ccbec17`/`d9932e0`/`8a187d9`。验证：`pwsh validate.ps1` 8 节全绿（含两道新断言）、全仓 markdown 断链 0、`wdc plan`/`plan -Full` 只读实跑、`clean-legacy` 报告 exit 0；未实测项与 P2 裁定归票 06 与各票 Comments。

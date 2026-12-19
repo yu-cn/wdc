@@ -1,6 +1,6 @@
 # 01 现行事实入口、ADR 现状头与契约指针
 
-Status: ready-for-agent
+Status: done
 Type: task
 
 ## 问题
@@ -23,3 +23,4 @@ Type: task
 ## Comments
 
 - 2026-12-19（会话开票）：依据架构考古报告 P0-1/P0-2；ADR 不是双仓同源拷贝，可单方面改。
+- 2026-12-19（实施会话收口）：`ae3176d` 落仓；11 份 ADR 状态头与失效段落标注同批，`AGENTS.md`/`domain.md`/README 指针到位。验证：`pwsh validate.ps1` 全绿。未实测：新文档在双仓 guard 周检中的表现（本仓文档非同源拷贝，guard 只核三份）。
