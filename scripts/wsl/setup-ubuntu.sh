@@ -88,6 +88,8 @@ if [ "$ROLE" = "root" ]; then
     # 实现抽至 wslconf-lib.sh（v1 收官批 2026-11-22：setup 与单测共源；键值目标文件参数化）
     # shellcheck source=/dev/null  # 动态 dirname 路径不可静态跟随（SC1091 抑制；lib 自身独立过检）
     . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/wslconf-lib.sh"
+    # shellcheck source=/dev/null  # 动态 dirname 路径不可静态跟随（SC1091 抑制；lib 自身独立过检）
+    . "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/apt-update-lib.sh"
     if [ ! -f /etc/wsl.conf ]; then
         printf '[boot]\nsystemd=true\n\n[user]\ndefault=%s\n' "$WDC_USER" > /etc/wsl.conf
         log "wsl.conf 已创建（[boot] systemd / [user] default）——wsl --shutdown 后下次进入生效"
@@ -107,7 +109,9 @@ if [ "$ROLE" = "root" ]; then
     else
         log "LDC 引导依赖（git curl ca-certificates gnupg——clone 与 LDC 厂商 apt 源的前置）"
         export DEBIAN_FRONTEND=noninteractive
-        apt-get update -qq
+        # 列表刷新的失败显形在 apt-update-lib.sh（-qq 会把出网断链伪装成「Release 文件丢失」，wsl-tuning/工单05）：
+        # 复跑的退出码即本阶段退出码
+        apt_update
         apt-get install -y -qq git curl ca-certificates gnupg >/dev/null
 
         log "LDC 定位（以 $WDC_USER 身份落 ~/dev/ldc）"

@@ -4,18 +4,13 @@
 > **史档阅读提示**：正文按「工单即档案，不删除」保留事故当时的配方、勾选框与判据；现行结论在 ADR 的「修订标注」、坑档的「根治标注」、票面 `## Comments` 与 CHANGELOG 版本节里。别把归档票正文或 ADR 正文的旧立场当现行指引。
 > **不搬迁的理由**（`onboarding-simplification/工单06` 裁定 #1）：`dev-standard.md` §2 与 `issue-tracker.md` 规定本目录按特性域分目录、`issues/done/` 为归档位；把 107 张归档票移到 `archive/` 分支或 `docs/archive/` 会与 LDC 主作者位规范冲突，并让 88 次工单归档 `git mv` 的历史引用失去落点。故不搬文件，改以本索引降低噪声：默认工作树不变，找票从本页起。
 
-## 常查入口
+## 常查入口（frontier 已清空）
 
-> **当前待办票（frontier，1 张）**——2026-12-20 ASUS `wdc sync` 失败汇总（Stage 3 / Stage 6 未通过）开出的两票之一，已裁定、落地中：
->
-> | 文件 | 主题 | Status |
-> | --- | --- | --- |
-> | `wsl-tuning/issues/05-wsl-mirrored-network-after-standby.md` | WSL mirrored 网络在宿主待机后断链——Stage 6 的 apt 假象「Release 文件丢失」 | `needs-triage` |
->
-> 其余工单已全部收口置终态并移入 `issues/done/`。下表是按需查的入口与结论，不是待办清单。
+> 当前无待办票：全部工单已收口置终态并移入 `issues/done/`。下表是按需查的入口与结论，不是待办清单。
 
 | 文件 | 用途 |
 | --- | --- |
+| `wsl-tuning/issues/done/05-wsl-mirrored-network-after-standby.md` | WSL mirrored 网络待机断链的 apt 假象——失败显形与定向提示已落地；判读与处置见坑23 |
 | `dev-env/issues/done/46-winget-130-admin-context-portable.md` | winget 1.30 提权守卫 vs 全程提权——方向 A 已落地（Stage 3 失败定向提示）；Mise 完整升级与 winget 1.31 复验两项待办见 Comments |
 | `dev-env/issues/done/45-leth-inventory-backlog.md` | 反向吸收对账已核销（2026-12-19 主人确认，无吸收项）；依据与结论见 Comments |
 | `onboarding-simplification/issues/done/06-p2-deferred-rulings.md` | P2 四项已逐项裁定归档（#1/#2 做、#3/#4 维持现状），结论见 Comments |
@@ -41,7 +36,7 @@
 | `pwsh-startup` | 3 | 10,870 | pwsh 启动慢的诊断定案与优化批 |
 | `exit-mechanism` | 4 | 10,081 | 退出机制 + 版本残留清扫（ADR-0009 退出面） |
 | `open-source` | 5 | 9,594 | 开源化与 README 门面 |
-| `wsl-tuning` | 5 | 12,920 | WSL 平台配置调优（`.wslconfig` 声明、`.bak` 语义、inventory 补录）+ 待办 05（mirrored 网络待机断链） |
+| `wsl-tuning` | 5 | 14,317 | WSL 平台配置调优（`.wslconfig` 声明、`.bak` 语义、inventory 补录）+ mirrored 网络待机断链的 apt 假象（工单05） |
 | `win-utf8` | 1 | 6,267 | Windows UTF-8 声明化（ADR-0011，v1.2.0） |
 | `verify-drift-elevation` | 1 | 4,689 | verify 漂移段未提权会话整域假警报 |
 | `cascadia-font-source` | 1 | 4,163 | CascadiaCode 被 winget 目录除名后的字体来源处置 |
@@ -50,13 +45,13 @@
 | `oneshot-positioning` | 2 | 3,602 | 定位改一次性配置 + 显式更新/回归（ADR-0009） |
 | `json-semantic-sync` | 2 | 3,187 | JSON 落点语义比对 |
 | `bootstrap-run-lock` | 2 | 2,890 | bootstrap 运行锁 |
-| `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 49,254 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
+| `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 49,076 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
 
-合计 **133 份 md / 442,485 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
+合计 **133 份 md / 443,704 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
 
 ## 怎么找
 
 1. **找当前待办**：只看 `issues/` 根下的票（`done/` 不参与 frontier 扫描）；票面 `Status:` 行按分诊词表（五标签为角色词表，终态用 `done` / `wontfix`）。
 2. **找某个决策的来龙去脉**：先 `docs/state-of-the-union.md` 的 ADR 现状表 → 对应 ADR 的「现行摘要」头与修订标注 → 该 ADR 提到的 `<feature>/工单NN` → 本表定位目录。
-3. **找事故配方**：`docs/agents/collaboration.md` 的 22 条坑（先看「根治标注」是否已退役），再按坑号找对应归档票的 Comments 实录。
+3. **找事故配方**：`docs/agents/collaboration.md` 的 23 条坑（先看「根治标注」是否已退役），再按坑号找对应归档票的 Comments 实录。
 4. **跨仓**：LDC 侧的票与 ADR 不在此目录；引用写 `ldc <hash>` 或 `LDC ADR-NNNN`，按 `docs/wsl-and-ldc.md` 的边界判归属。

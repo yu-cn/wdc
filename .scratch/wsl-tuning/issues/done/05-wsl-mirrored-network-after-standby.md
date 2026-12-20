@@ -1,6 +1,6 @@
 # 05 WSL mirrored 网络在宿主待机后断链——Stage 6 的 apt 假象「Release 文件丢失」
 
-Status: needs-triage
+Status: done
 Type: bug
 
 ## 问题
@@ -15,19 +15,20 @@ Type: bug
 
 诊断面缺口：`scripts/wsl/setup-ubuntu.sh` root 阶段的 `apt-get update -qq` 吞掉 `Ign:` / `Err:` 行、只剩 `E:`——真实原因（网络不可达 / 404 / 签名失效）要人工去掉 `-qq` 复跑才可见。
 
-## 内容（候选，待主人裁定）
+## 内容（主人 2026-12-20 裁定「按你建议来」，①②③ 全做；② 的实现并入 ①，取舍见 Comments）
 
-- ① 失败路径显错：`apt-get update -qq` 非零退出时去掉 `-qq` 复跑一次，把真实 `Err:` 落进日志（只在失败时多付一次尝试）。
-- ② Stage 6 前置连通性探针：WSL 内探网关 / 一个公网 HTTP 端点，失败即 FAIL 并定向提示——「WSL 出网断：mirrored 网络在宿主待机后失效（microsoft/WSL#12747），`wsl --shutdown` 后重跑；会终止发行版内全部进程，先自行保存」。
-- ③ `docs/agents/collaboration.md` 增坑条（症状「Release 文件丢失」= 出网断链的假象，先分层定位再动源）。
-- ④ 已排除：`.wslconfig` 回落 NAT——mirrored / dnsTunneling 是主人手调值入声明（wsl-tuning/工单01），不为一上游缺陷改声明面。
+- ① 失败路径显错：`apt-get update -qq` 失败时 `LC_ALL=C` 非静默复跑一次，把真实 `Err:` 落进日志（只在失败时多付一次尝试）。实现在 `scripts/wsl/apt-update-lib.sh` 的 `apt_update`。
+- ② 定向提示：原设想的独立前置探针（探网关 / 公网端点）并入 ①——复跑后按 apt 自己的错误行分类：connect 类 → WSL 出网断（指路 `wsl --shutdown`）；resolve 类 → DNS 链断。其余类别不打提示，真实 `Err:` 行如实呈现。
+- ③ `docs/agents/collaboration.md` 坑23（症状「Release 文件丢失」= 出网断链的假象，先分层定位再动源）。
+- ④ 维持：`.wslconfig` 不回落 NAT——mirrored / dnsTunneling 是主人手调值入声明（wsl-tuning/工单01），不为一上游缺陷改声明面。
 
 ## 验收
 
-- [ ] 主人裁定取舍（①②③ 可独立做）
-- [ ] 落地后 validate 全绿；CHANGELOG [Unreleased] 记账
-- [ ] 真机实证：断链态下 Stage 6 的日志可直接读出「网络不可达」与处置指引
+- [x] 落地：`apt-update-lib.sh` + `setup-ubuntu.sh` root 阶段接线；`test-apt-update.sh` 5 用例接入 validate 9/9；坑23；CHANGELOG [Unreleased] 记账
+- [x] 真机实证（断链态）：非提权直跑 `scripts/install-wsl-env.ps1`——真实 `Err:`（`connect (101: Network is unreachable)`）→ 六行 `E:` → `[setup-ubuntu] HINT: WSL 出网断——…` → `[FAIL] root 阶段 - 退出码 100`；静默首跑的 stderr 不再外泄
+- [ ] 成功路径的真机复验：逻辑上只多一层 `if ! apt-get update -qq`（单测「静默跑成功不复跑」覆盖）；真机待主人 `wsl --shutdown` 重建后的下次 sync 与 CI 冒烟自然复验，结局见 Comments，不占 frontier
 
 ## Comments
 
 - 2026-12-20（ASUS 会话，开单）：取证链：elevated 日志六行 `E:` → 发行版内非静默复跑 `apt-get update` → `ip neigh` / `ping` / `curl` 分层定位到二层 → 宿主 `ping` 与 `curl` 对照 → 电源事件日志对齐待机时间线。未做任何变更（`wsl --shutdown` 须主人择时）。同次 sync 的 Stage 3 失败另见 dev-env/工单46。
+- 2026-12-20（ASUS 会话，落地与实证）：主人「按你建议来」。取舍：原票 ② 的独立前置探针并入 ①——探针要么依赖 curl（root 阶段尚未装）要么依赖 ping（网络可能禁 ICMP），镜像不同源时指向的站也未必是 apt 要去的站，误判会假红一条本来通的路；改成「失败后非静默复跑，再按 apt 自己的错误行分类」，不新增失败模式。复跑钉 `LC_ALL=C`：分类只认 errno 文案。首版真机回放暴露采集顺序问题——静默首跑的六行 `E:` 走 stderr，被 `Invoke-WslBounded` 的「先 stdout 后 stderr」排到提示之后、FAIL 之前，于是首跑 stderr 改为丢弃（复跑完整重现）。单测用 PATH 桩替身 `apt-get`，不触网。

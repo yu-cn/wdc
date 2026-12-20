@@ -263,6 +263,20 @@ if ((Get-WslDistros) -notcontains 'Ubuntu') {
         Write-Step 'wsl.conf 合并单测' 'FAIL' "$(($tr.Lines | Select-Object -First 6) -join ' | ')"
         $failCount++
     }
+
+    # apt 列表刷新失败显形单测（wsl-tuning/工单05）：apt_update 失败→非静默复跑 + 分类提示——PATH 桩替身 apt-get，
+    # 不触网；与 shellcheck 同守卫
+    $ar = Invoke-WslBounded -ArgumentList @('-d', 'Ubuntu', '-e', 'bash', "$repoWsl/scripts/wsl/test-apt-update.sh") -TimeoutSeconds 60
+    $aCode = if ($null -ne $ar) { $ar.Exit } else { $null }
+    $aSummary = @($ar.Lines) | Where-Object { $_ -match '单测：' } | Select-Object -First 1
+    if ($aCode -eq 0) {
+        Write-Step 'apt 刷新失败显形单测' 'OK' "$aSummary"
+    } elseif ($null -eq $aCode) {
+        Write-Step 'apt 刷新失败显形单测' 'SKIP' 'wsl.exe 超时/不可用'
+    } else {
+        Write-Step 'apt 刷新失败显形单测' 'FAIL' "$((@($ar.Lines) | Select-Object -First 6) -join ' | ')"
+        $failCount++
+    }
 }
 
 Write-Phase 'Validate 汇总'

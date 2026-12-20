@@ -66,6 +66,6 @@
 | 改 shell/终端偏好 | `dotfiles/windows/` 模板（改模板须下次 `wdc sync` 重渲染才生效） |
 | 改命令/帮助/补全 | `scripts/wdc.ps1`（并同步 `docs/cli-parity.md` 契约注释行） |
 | 改验收断言 | `scripts/verify-machine.ps1` + `validate.ps1` |
-| 查事故史与机器坑 | `docs/agents/collaboration.md`（22 条，含「根治标注」）+ [`.scratch/ARCHIVE.md`](../.scratch/ARCHIVE.md) 索引的归档票 |
+| 查事故史与机器坑 | `docs/agents/collaboration.md`（23 条，含「根治标注」）+ [`.scratch/ARCHIVE.md`](../.scratch/ARCHIVE.md) 索引的归档票 |
 | 查术语 | `GLOSSARY.md`（含 `Avoid` 反义约束） |
 | 查版本主题 | `CHANGELOG.md` 与 GitHub Releases |
