@@ -26,10 +26,11 @@ Type: bug
 
 - [x] 落地：`apt-update-lib.sh` + `setup-ubuntu.sh` root 阶段接线；`test-apt-update.sh` 5 用例接入 validate 9/9；坑23；CHANGELOG [Unreleased] 记账
 - [x] 真机实证（断链态）：非提权直跑 `scripts/install-wsl-env.ps1`——真实 `Err:`（`connect (101: Network is unreachable)`）→ 六行 `E:` → `[setup-ubuntu] HINT: WSL 出网断——…` → `[FAIL] root 阶段 - 退出码 100`；静默首跑的 stderr 不再外泄
-- [ ] 成功路径的真机复验：逻辑上只多一层 `if ! apt-get update -qq`（单测「静默跑成功不复跑」覆盖）；真机待主人 `wsl --shutdown` 重建后的下次 sync 与 CI 冒烟自然复验，结局见 Comments，不占 frontier
+- [x] 成功路径的真机复验：主人 `wsl --shutdown` 重建后的首次 sync（`<repo>/logs/elevated-20261220-230542.log`）root 阶段 `apt_update` 静默通过——「LDC 引导依赖」后直接「LDC 定位」，无 WARN / HINT / 复跑；CI 冒烟待下次手动触发时自然覆盖
 
 ## Comments
 
 - 2026-12-20（ASUS 会话，开单）：取证链：elevated 日志六行 `E:` → 发行版内非静默复跑 `apt-get update` → `ip neigh` / `ping` / `curl` 分层定位到二层 → 宿主 `ping` 与 `curl` 对照 → 电源事件日志对齐待机时间线。未做任何变更（`wsl --shutdown` 须主人择时）。同次 sync 的 Stage 3 失败另见 dev-env/工单46。
 - 2026-12-20（ASUS 会话，落地与实证）：主人「按你建议来」。取舍：原票 ② 的独立前置探针并入 ①——探针要么依赖 curl（root 阶段尚未装）要么依赖 ping（网络可能禁 ICMP），镜像不同源时指向的站也未必是 apt 要去的站，误判会假红一条本来通的路；改成「失败后非静默复跑，再按 apt 自己的错误行分类」，不新增失败模式。复跑钉 `LC_ALL=C`：分类只认 errno 文案。首版真机回放暴露采集顺序问题——静默首跑的六行 `E:` 走 stderr，被 `Invoke-WslBounded` 的「先 stdout 后 stderr」排到提示之后、FAIL 之前，于是首跑 stderr 改为丢弃（复跑完整重现）。单测用 PATH 桩替身 `apt-get`，不触网。
 - 2026-12-20（ASUS 会话，收口锚点）：`bffa483` push 后 CI validate run 50640760760 全绿。
+- 2026-12-20（ASUS 会话，主人处置完成·收口核对）：主人 `wsl --shutdown` 后，WSL 网关邻居 `REACHABLE`、发行版内直连 `archive.ubuntu.com` HTTP 200；随后 `wdc sync`（172s）七阶段全绿、账本按 `966ed3e` 记账，成功路径同批得到真机复验。
