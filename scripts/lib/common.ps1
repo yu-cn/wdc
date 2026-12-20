@@ -68,8 +68,10 @@ function Get-WdcDomains {
 function Test-WdcDomainNeedsElevation {
     # 域的提权需求单一来源（verify-drift-elevation/工单01 方案A）：verify 漂移段在未提权会话对含 HKLM/机器级单元的域评估不可靠
     # （评估失败被记为「未处于」，整域假警报）——相关域须降级 SKIP，故按域显式声明：
-    # base-windows 含 7 个 HKLM 键（混合域）；cli-tools 包单元机器级安装（winget 默认 machine scope）；
-    # editors 纯用户级单包（VSCode user setup），未提权可正常评估。新域或单元 scope 变更须同步此表。
+    # base-windows 含 7 个 HKLM 键（混合域）；cli-tools 含机器级安装单元（VCRedist / 字体 / Everything / PowerToys 等）
+    # ——该域实为混合作用域：portable 包（fzf/fd/rg/…/mise）落 user 作用域（DSC 资源无 scope，回落 winget 偏好默认值，
+    # 见坑22），评估须提权只因前一类；editors 纯用户级单包（VSCode user setup），未提权可正常评估。
+    # 新域或单元 scope 变更须同步此表。
     param([Parameter(Mandatory)][ValidateSet('base-windows', 'cli-tools', 'editors')][string]$Domain)
     return @{ 'base-windows' = $true; 'cli-tools' = $true; 'editors' = $false }[$Domain]
 }
@@ -85,6 +87,75 @@ function Test-WingetExitCode {
     if ($ExitCode -eq 0) { return $true }
     if ($Operation -eq 'validate' -and $ExitCode -eq 1) { return $true }
     return $false
+}
+
+function Get-WdcConfigUnitResults {
+    # winget configure 流式输出 → 各单元的「结果段」正文（dev-env/工单46）。
+    # 输出分两段：apply 前整份声明回显（单元头 + 描述 + Settings），apply 后逐单元报结果——单元头行
+    #（`Microsoft.WinGet/Package [Fzf]`）因此每单元出现两次，**全文 grep `[Fzf]` 必然命中**。本函数只认结构：
+    # 单元头行开新段，其后到下一单元头之前的行归该单元；同一单元头再现即整段重置（回显段被结果段覆盖）。
+    # 返回有序表 { 单元名 = 正文行数组 }，按单元头出现序
+    param([Parameter(Mandatory)][AllowEmptyCollection()][AllowEmptyString()][string[]]$Lines)
+    $results = [ordered]@{}
+    $cur = $null
+    foreach ($l in $Lines) {
+        if ($l -match '^Microsoft\.[\w.]+/\w+ \[(.+)\]\s*$') {
+            $cur = $Matches[1]
+            $results[$cur] = [System.Collections.Generic.List[string]]::new()
+            continue
+        }
+        if ($null -ne $cur) { $results[$cur].Add($l) }
+    }
+    return $results
+}
+
+function Get-WdcFailedConfigUnits {
+    # 失败单元及其结果段正文：结果段含 winget 子进程的失败日志行即失败——适配层回显的 `… ERROR Failed to run
+    # process 'winget' …`，或 CLI 的 `Terminating context: 0x…`（caught-exception 路径只有前一行，如 2026-11-22 的
+    # `remove_all: Access is denied`）。只认结构行与日志行、不认结果文案——winget 的界面文案随系统语言变
+    #（坑④：按中文文案计数在别的语言恒 0）。返回有序表 { 单元名 = 结果段正文行数组 }；无失败单元即空表
+    param([Parameter(Mandatory)][AllowEmptyCollection()][AllowEmptyString()][string[]]$Lines)
+    $results = Get-WdcConfigUnitResults -Lines $Lines
+    $failed = [ordered]@{}
+    foreach ($name in $results.Keys) {
+        if ((($results[$name]) -join "`n") -match '\sERROR\s|Terminating context: 0x[0-9a-f]+') { $failed[$name] = $results[$name] }
+    }
+    return $failed
+}
+
+function Get-WdcConfigPackageIds {
+    # .winget 域文件里包单元的 单元名 → 包 id 映射：`name:` 紧跟 `properties:`、其首键 `id:`——三份域文件的现行写法
+    #（Registry 单元是 `settings:`，天然不匹配）。用于把输出里的 `[Fzf]` 还原成 `junegunn.fzf`
+    param([Parameter(Mandatory)][string]$ConfigFile)
+    $raw = Get-Content -LiteralPath $ConfigFile -Raw
+    $map = @{}
+    foreach ($m in [regex]::Matches($raw, '(?m)^[ \t]+name:[ \t]*(\S+)[ \t]*\r?\n[ \t]+properties:[ \t]*\r?\n[ \t]+id:[ \t]*(\S+)')) {
+        $map[$m.Groups[1].Value] = $m.Groups[2].Value
+    }
+    return $map
+}
+
+function Get-WdcAdminContextBlockedPackageIds {
+    # 被 winget 1.30 提权守卫终止的包 id（坑22 / dev-env/工单46）：失败单元的结果段含 0x8A15007D 即是。
+    # $Lines = winget configure 流式输出；$ConfigFile = 该域声明文件（单元名 → 包 id）。按出现序返回包 id，无则空数组
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][AllowEmptyString()][string[]]$Lines,
+        [Parameter(Mandatory)][string]$ConfigFile
+    )
+    $failed = Get-WdcFailedConfigUnits -Lines $Lines
+    $pkgIds = Get-WdcConfigPackageIds -ConfigFile $ConfigFile
+    return @($failed.Keys | Where-Object { $pkgIds.ContainsKey($_) -and (($failed[$_] -join "`n") -match '0x8a15007d') } |
+        ForEach-Object { $pkgIds[$_] })
+}
+
+function Get-WdcLatestElevatedLog {
+    # 最新一份 elevated-*.log 的完整路径：提权子回合的落盘日志由父回合 Tee 写出（子回合自身不建 transcript，
+    # dev-env/工单19），子回合只认得「最新的那份」；一份都没有（手工直调 -ElevatedPass）返回通配形态
+    param([Parameter(Mandatory)][string]$LogDir)
+    $latest = Get-ChildItem -LiteralPath $LogDir -Filter 'elevated-*.log' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($latest) { return $latest.FullName }
+    return (Join-Path $LogDir 'elevated-*.log')
 }
 
 function Test-GitIdentityEffective {

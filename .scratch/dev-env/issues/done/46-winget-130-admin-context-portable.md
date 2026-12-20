@@ -1,10 +1,10 @@
 # 46: winget 1.30 提权守卫 vs 全程提权——cli-tools 的 portable 单元一有新版即必红
 
-**What to build:** 待主人裁定方向（见「内容」五选项；建议 A 过渡期通道化、winget 1.31 落地后复验）。问题本体：winget 1.30 起，**完整管理员令牌的进程被禁止对 user 作用域的 portable 包做安装/升级/卸载**（`APPINSTALLER_CLI_ERROR_ADMIN_CONTEXT_ACTION_PROHIBITED` = `0x8A15007D`），而 dev-env/工单30 全程提权重构后 Stage 3 的 `winget configure` 恒在提权子回合执行、`Microsoft.WinGet/Package` 资源又不暴露 `scope`——cli-tools 域里 9 个 portable 单元只要有待升级版本就逐个被终止，Stage 3 必红。
+**What to build:** 主人 2026-12-20 裁定方案 A（「按你建议来」），同会话落地：Stage 3 的失败输出按结构解析出失败单元，portable 单元被 winget 1.30 提权守卫拦截时打出可在非提权终端直接执行的逐包升级命令；配套坑条、注释订正与两处诊断面缺口。问题本体不变：winget 1.30 起，**完整管理员令牌的进程被禁止对 user 作用域的 portable 包做安装/升级/卸载**（`APPINSTALLER_CLI_ERROR_ADMIN_CONTEXT_ACTION_PROHIBITED` = `0x8A15007D`），而 dev-env/工单30 全程提权重构后 Stage 3 的 `winget configure` 恒在提权子回合执行、`Microsoft.WinGet/Package` 资源又不暴露 `scope`——cli-tools 域里 9 个 portable 单元只要有待升级版本就逐个被终止，Stage 3 必红。
 
 **Blocked by:** None
 
-**Status:** needs-triage
+**Status:** done
 
 ## 背景（事实）
 
@@ -23,17 +23,22 @@
 - **D 改 winget 全局作用域偏好为 machine**：portable 落 `%ProgramFiles%\WinGet\Packages`，存量 user 作用域包要先在非提权下卸净、PATH 变迁波及两机。不建议。
 - **E 仅等 1.31**：零改动，但 1.31 前 portable 有版的每次 sync 都红、账本不记账。不建议单独采用。
 
-## 验收清单（裁定后细化）
+## 验收清单
 
-- [ ] 主人裁定方向（A / B / C / D / E 或组合）
-- [ ] 按裁定落地；A 的话：定向提示 + 坑条 + 注释订正 + CHANGELOG [Unreleased] 记账
-- [ ] ASUS 实证：处置后 cli-tools 域回绿、收敛账本恢复记账
-- [ ] winget 1.31 落地后复验并在本票记录结果（解除则按 A 收尾撤提示 / 未解除则重估 B）
+- [x] 主人裁定方向：A（2026-12-20，「按你建议来」）
+- [x] 按裁定落地：① 失败单元结构解析（`Get-WdcConfigUnitResults` / `Get-WdcFailedConfigUnits` / `Get-WdcConfigPackageIds` / `Get-WdcAdminContextBlockedPackageIds`）+ Stage 3 定向提示；② 坑22；③ `Test-WdcDomainNeedsElevation` 注释订正为混合作用域；④ CHANGELOG [Unreleased] 记账；⑤ 单测 `scripts/lib/test-stage3-failed-units.ps1`（21 项）接入 validate 7/9
+- [x] 顺带项一并修：提权子回合 Summary「日志」行改指 `elevated-*.log`（`Get-WdcLatestElevatedLog`）；Git 单元提示不再被声明回显段误触发
+- [x] ASUS 实证（非提权处置腿）：本会话非提权 `winget upgrade -e --id` 8 包成功（fzf 0.76.0 / fd 10.5.2 / rg 16.0.0 / zoxide 0.11.0 / bat 0.27.0 / delta 0.25.0 / lazygit 0.68.0 / uv 0.14.0），`winget upgrade` 清单里 9 包只剩 Mise——守卫确实只拦完整令牌
+- [ ] Mise 完整升级 + 全绿 sync 与账本恢复记账：待主人在无 agent 会话的终端 `winget upgrade -e --id jdx.mise`，WSL 网络恢复（wsl-tuning/工单05）后 `wdc sync`——结局见 Comments，不占 frontier
+- [ ] winget 1.31 落地后复验（解除则撤提示 / 未解除则重估 B）：届时由任意会话按坑22 执行、另立新票，不占 frontier
 
-## 顺带发现（诊断面小缺口，随本单或单开）
+## 顺带发现（已随本单修）
 
-- 提权子回合 Summary 的「日志」行打印的是 `$logFile`（`bootstrap-<子回合时间戳>.log`），但子回合按 dev-env/工单19 不自建 transcript、实际落盘是父回合 Tee 出的 `elevated-*.log`——**失败汇总指向一个不存在的文件**（12-20 实录：汇总写 `bootstrap-20261220-210640.log`，实际是 `elevated-20261220-210617.log`）。`bootstrap-main.ps1` 尾部应在 `-ElevatedPass` 下改指 `elevated-*.log`。
+- 提权子回合 Summary 的「日志」行打印的是 `$logFile`（`bootstrap-<子回合时间戳>.log`），但子回合按 dev-env/工单19 不自建 transcript、实际落盘是父回合 Tee 出的 `elevated-*.log`——**失败汇总指向一个不存在的文件**（12-20 实录：汇总写 `bootstrap-20261220-210640.log`，实际是 `elevated-20261220-210617.log`）。`bootstrap-main.ps1` 尾部现于 `-ElevatedPass` 下改指 `elevated-*.log`。
+- dev-env/工单43 ③ 的 Git 单元提示按全文 grep `[Git]` 判失败——单元头在 apply 前整份回显，cli-tools 域内任何失败都误报「失败含 Git 单元」（12-20 实录即有这条误报）。现与 portable 提示共用失败单元解析。
 
 ## Comments
 
 - 2026-12-20（ASUS 会话，开单）：主人贴入 `wdc sync` 失败汇总（Stage 3 / Stage 6 两阶段未通过）。Stage 3 取证链：`<repo>/logs/elevated-*.log` → winget 子进程日志（`%LOCALAPPDATA%\Packages\Microsoft.DesktopAppInstaller_8wekyb3d8bbwe\LocalState\DiagOutputDir`）定位 `PortableFlow.cpp:38` → 码表对照 `0x8a15007d` → 上游 #6757 / #6701 交叉核对 → `winget upgrade` 清单与失败单元逐一对应 → AppX 部署日志钉 winget 1.30 落地时点（12-10）。12-12 那次红票未开单（当时未取证），本单补档。**既有的「agent 停手、主人换普通终端重跑 `wdc sync`」协议对此失效**——bootstrap 恒提权，重跑仍撞守卫；过渡期处置只能是 A 的非提权逐包升级。Stage 6 另见 wsl-tuning/工单05。
+- 2026-12-20（ASUS 会话，裁定 A 并落地）：主人「按你建议来」。实现取舍两条。① 失败单元判读只认结构——单元头行 + ` ERROR ` / `Terminating context: 0x…` 日志行，不认结果文案（坑④同族教训）：首版只认 `Terminating context`，回放 11-22 真机日志即漏掉 Mise 的 `Caught std::exception: remove_all: Access is denied` 路径；另一处是 `[Parameter(Mandatory)]` 的数组参数拒绝空字符串元素，真机日志首行即空行——两处都是「真机日志回放」抓到的，单测随之补 S8 / S9。八份历史 elevated 日志回放逐一核对：12-20 九单元、12-12 八单元、11-22 两单元（Git + Mise）、11-02 一单元（Git）、其余为空。② 未做 `wdc upgrade-portable` 子命令：提示里已带可直接粘贴的逐包命令，新子命令还要动 `docs/cli-parity.md` 契约行（主作者位 LDC、跨仓按序推进），过渡期不值得。validate 第 7/9 节由「.wslconfig 备份语义单测」扩为「PowerShell 单测」。
+- 2026-12-20（ASUS 会话，非提权处置腿实证 + Mise 事故）：8 包非提权升级成功。**Mise 在 agent 会话内尝试即出事故**——`remove_all: Access is denied`（本会话 4 个 `mise x -- node` 的 MCP 启动器占着 `mise.exe`），而 winget 卸旧先摘 `Links\mise.exe` 再删包目录，结果是旧版二进制还在、mise 从 PATH 消失，shims 全线失效（`node` → `mise-shim: failed to execute mise: program not found`）。当场修复：pwsh 7 重建 `Links\mise.exe` 符号链接（Windows PowerShell 5.1 的 `New-Item` 报 Administrator privilege required），`mise --version` 2026.11.12、`node` v26.13.0 恢复；残留是包目录缺 `mise-shim.exe`、`Links\mise-shim.exe`，下次完整升级补齐。11-22 那次同一失败大概率造成过同样的空窗（02:09 失败 → 02:20 主人重跑成功），当时未察觉。教训入坑22。定向提示的 FAIL 分支未在提权回合真机触发（本会话不弹 UAC）：解析腿由八份真机日志回放 + 单测覆盖，接线腿与 dev-env/工单43 同款。

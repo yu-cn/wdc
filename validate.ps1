@@ -159,11 +159,11 @@ if ($missingInDoc.Count -eq 0 -and $missingInRegistry.Count -eq 0) {
     $failCount++
 }
 
-# --- 7. .wslconfig 备份语义单测（wsl-tuning/工单04）---
+# --- 7. PowerShell 单测（.wslconfig 备份语义 / Stage 3 失败单元解析）---
 # Install-WslConfig 曾在每次重渲染时无条件覆盖 .bak（首次渲染前的原文件备份被 WDC 自己的旧渲染物顶掉）；
 # fresh-machine 冒烟只走「首渲染 + 幂等跳过」，覆盖不到「已有落点再重渲染」。单测在 %TEMP% 沙箱里起子 pwsh 跑，
 # 不碰真实落点；退出码 2 = 沙箱护栏未过，同样计红（宁可红也不让它在真实 HOME 下动手）
-Write-Phase 'Validate 7/9 - .wslconfig 备份语义单测'
+Write-Phase 'Validate 7/9 - PowerShell 单测'
 $wslcfgTest = Join-Path $PSScriptRoot 'scripts\lib\test-wslconfig-backup.ps1'
 $wslcfgOut = @(& pwsh -NoProfile -File $wslcfgTest *>&1 | ForEach-Object { "$_" })
 $wslcfgCode = $LASTEXITCODE
@@ -172,6 +172,20 @@ if ($wslcfgCode -eq 0) {
     Write-Step '.wslconfig 备份语义单测' 'OK' "$wslcfgSummary"
 } else {
     Write-Step '.wslconfig 备份语义单测' 'FAIL' (($wslcfgOut | Select-Object -Last 8) -join ' | ')
+    $failCount++
+}
+
+# Stage 3 失败单元解析单测（dev-env/工单46）：winget configure 输出按结构解析失败单元——定向提示不再全文 grep
+# 单元名（单元头在 apply 前整份回显，域内任何失败都会误触发）。样本内嵌真机日志形态，不跑 winget、不触网；
+# -ConfigFile 传真实 cli-tools.winget——单元名 → 包 id 的映射用真声明文件验
+$s3Test = Join-Path $PSScriptRoot 'scripts\lib\test-stage3-failed-units.ps1'
+$s3Out = @(& pwsh -NoProfile -File $s3Test -ConfigFile (Join-Path $PSScriptRoot 'configs\cli-tools.winget') *>&1 | ForEach-Object { "$_" })
+$s3Code = $LASTEXITCODE
+$s3Summary = $s3Out | Where-Object { $_ -match '单测：' } | Select-Object -First 1
+if ($s3Code -eq 0) {
+    Write-Step 'Stage 3 失败单元解析单测' 'OK' "$s3Summary"
+} else {
+    Write-Step 'Stage 3 失败单元解析单测' 'FAIL' (($s3Out | Select-Object -Last 8) -join ' | ')
     $failCount++
 }
 

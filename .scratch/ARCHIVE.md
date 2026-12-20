@@ -6,17 +6,17 @@
 
 ## 常查入口
 
-> **当前待办票（frontier，2 张）**——均为 2026-12-20 ASUS `wdc sync` 失败汇总（Stage 3 / Stage 6 未通过）的开单，待主人裁定：
+> **当前待办票（frontier，1 张）**——2026-12-20 ASUS `wdc sync` 失败汇总（Stage 3 / Stage 6 未通过）开出的两票之一，已裁定、落地中：
 >
 > | 文件 | 主题 | Status |
 > | --- | --- | --- |
-> | `dev-env/issues/46-winget-130-admin-context-portable.md` | winget 1.30 提权守卫 vs 全程提权——cli-tools 的 portable 单元一有新版即必红（五选项，建议 A 过渡期通道化） | `needs-triage` |
 > | `wsl-tuning/issues/05-wsl-mirrored-network-after-standby.md` | WSL mirrored 网络在宿主待机后断链——Stage 6 的 apt 假象「Release 文件丢失」 | `needs-triage` |
 >
 > 其余工单已全部收口置终态并移入 `issues/done/`。下表是按需查的入口与结论，不是待办清单。
 
 | 文件 | 用途 |
 | --- | --- |
+| `dev-env/issues/done/46-winget-130-admin-context-portable.md` | winget 1.30 提权守卫 vs 全程提权——方向 A 已落地（Stage 3 失败定向提示）；Mise 完整升级与 winget 1.31 复验两项待办见 Comments |
 | `dev-env/issues/done/45-leth-inventory-backlog.md` | 反向吸收对账已核销（2026-12-19 主人确认，无吸收项）；依据与结论见 Comments |
 | `onboarding-simplification/issues/done/06-p2-deferred-rulings.md` | P2 四项已逐项裁定归档（#1/#2 做、#3/#4 维持现状），结论见 Comments |
 | `onboarding-simplification/spec.md`、`legacy-debt/spec.md` | 最近两批的纲领与发版/验证实录 |
@@ -30,7 +30,7 @@
 
 | 特性域 | 文件 | 字节 | 主题 |
 | --- | ---: | ---: | --- |
-| `dev-env` | 48 | 166,273 | 通用开发环境主战场（工单 01–46：45 张归档票 + 待办 46），另含自标「历史快照」的 spec |
+| `dev-env` | 48 | 169,791 | 通用开发环境主战场（工单 01–46，46 张归档票），另含自标「历史快照」的 spec |
 | `legacy-debt` | 12 | 40,568 | 历史包袱清偿批（v1.1.0）：退役漏清引用、根因已消失的守卫、跨仓同源文档 |
 | `v1-program` | 9 | 25,279 | WDC 1.0.0 产品化改造纲领（试验场 = LETH） |
 | `onboarding-simplification` | 8 | 22,639 | 新人认知成本简化批：现行事实入口、ADR 状态头、工单号全限定、机器断言 |
@@ -50,13 +50,13 @@
 | `oneshot-positioning` | 2 | 3,602 | 定位改一次性配置 + 显式更新/回归（ADR-0009） |
 | `json-semantic-sync` | 2 | 3,187 | JSON 落点语义比对 |
 | `bootstrap-run-lock` | 2 | 2,890 | bootstrap 运行锁 |
-| `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 49,248 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
+| `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 49,254 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
 
-合计 **133 份 md / 438,961 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
+合计 **133 份 md / 442,485 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
 
 ## 怎么找
 
 1. **找当前待办**：只看 `issues/` 根下的票（`done/` 不参与 frontier 扫描）；票面 `Status:` 行按分诊词表（五标签为角色词表，终态用 `done` / `wontfix`）。
 2. **找某个决策的来龙去脉**：先 `docs/state-of-the-union.md` 的 ADR 现状表 → 对应 ADR 的「现行摘要」头与修订标注 → 该 ADR 提到的 `<feature>/工单NN` → 本表定位目录。
-3. **找事故配方**：`docs/agents/collaboration.md` 的 21 条坑（先看「根治标注」是否已退役），再按坑号找对应归档票的 Comments 实录。
+3. **找事故配方**：`docs/agents/collaboration.md` 的 22 条坑（先看「根治标注」是否已退役），再按坑号找对应归档票的 Comments 实录。
 4. **跨仓**：LDC 侧的票与 ADR 不在此目录；引用写 `ldc <hash>` 或 `LDC ADR-NNNN`，按 `docs/wsl-and-ldc.md` 的边界判归属。

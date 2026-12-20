@@ -9,6 +9,14 @@
 
 ## [Unreleased]
 
+### Added
+- **Stage 3 失败提示按失败单元判读**（`dev-env/工单46`）：`wdc sync` 的 Stage 3 域失败时，列出真正失败的单元并按失败类型指路——portable 单元被 winget 1.30 提权守卫拦截（`0x8A15007D`）时，直接打出可在**非提权终端**执行的逐包升级命令；Git 单元失败时指向 `wdc upgrade-git`。背景：winget 1.30 起完整管理员令牌动不了 user 作用域的 portable 包（fzf / fd / rg / zoxide / bat / delta / lazygit / uv / mise），而 Stage 3 恒在提权子回合执行，这些包一有新版 `wdc sync` 就红、重跑无效（坑22）；上游称修复希望进 winget 1.31，落地后复验，守卫解除即撤提示。**存量机影响**：无需动作；下次 portable 包有新版而 sync 变红时，按提示在非提权终端升级即可。**Mise 例外**——留到没有 agent 会话的终端做：`mise.exe` 被占用时升级半途失败，会把 mise 从 PATH 上摘掉（已摘掉的话，用 pwsh 7 把 `%LOCALAPPDATA%\Microsoft\WinGet\Links\mise.exe` 的符号链接补回即恢复，详见坑22）
+- `validate.ps1` 增「Stage 3 失败单元解析单测」（`dev-env/工单46`；第 7/9 节由 `.wslconfig` 单测扩为 PowerShell 单测）——样本内嵌真机日志形态，不跑 winget
+
+### Fixed
+- Stage 3 的 Git 单元提示误触发（`dev-env/工单46`）：此前按全文 grep `[Git]` 判失败，而 winget 在 apply 前整份回显声明——cli-tools 域内任何失败都会多打一行「失败含 Git 单元」。改为只认失败单元的结果段（单元头行 + 失败日志行，不随界面语言变）
+- 提权子回合失败汇总的「日志」行指向一个不存在的 `bootstrap-*.log`（`dev-env/工单46`）：子回合不写 transcript，实际日志是父回合落盘的 `elevated-*.log`——现在指过去
+
 ## [1.3.0] - 2026-12-19
 
 > 新人认知成本简化批（`onboarding-simplification/工单01–05`）：把「现在是什么」压成一页、给 ADR 加状态头、给工单号加命名空间、把两处手工同步的隐式契约升级成机器断言。续批：工单07 口径清尾；工单06 的 P2 四项已逐项裁定——归档分层改为档案索引、老签名分 `-Legacy` 档，命令面职责收敛与同源拷贝治理维持现状。无破坏性变更。验证锚点：发版前全环 CI run 50473133040 十步全绿（bootstrap → 幂等重跑 → verify → 快照断言 → clean-legacy 零发现 → exit 全退 → 退了→装）；push 触发的 validate run 50473039558 与 dev-standard-guard 50471815238 亦绿。

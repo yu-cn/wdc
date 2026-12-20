@@ -164,9 +164,19 @@ $null = Invoke-Stage 'Stage 3/7 - Apply 应用声明配置' {
         if (Test-WingetExitCode -ExitCode $code -Operation 'configure') { Write-Step $domain 'OK' }
         else {
             Write-Step $domain 'FAIL' "winget configure 退出码 $code"; $allOk = $false
-            # Git 单元定向提示（dev-env/工单43）：agent 会话宿主即 Git Bash，安装器 in-use 检查必拦（坑14）——指路专用通道
-            if (($unitOut -join "`n") -match '\[Git\]') {
-                Write-Step $domain 'INFO' '失败含 Git 单元——会话内直接升级必被 in-use 检查拦（坑14）；专用通道：wdc upgrade-git（计划任务脱离会话进程树）'
+            # 定向提示只认失败单元的结果段（Get-WdcFailedConfigUnits）：winget 在 apply 前整份回显声明，
+            # 按全文 grep 单元名则域内任何失败都误触发（Git 提示此前即如此，dev-env/工单46 订正）
+            $failedUnits = Get-WdcFailedConfigUnits -Lines $unitOut
+            # Git 单元（dev-env/工单43）：agent 会话宿主即 Git Bash，安装器 in-use 检查必拦（坑14）——指路专用通道
+            if ($failedUnits.Contains('Git')) {
+                Write-Step $domain 'INFO' 'Git 单元失败——会话内直接升级必被 in-use 检查拦（坑14）；专用通道：wdc upgrade-git（计划任务脱离会话进程树）'
+            }
+            # portable 单元（dev-env/工单46 方案 A）：winget 1.30 起完整管理员令牌动不了 user 作用域 portable 包
+            #（0x8A15007D，坑22）——本阶段恒提权，此类单元一有新版即败、重跑无效；处置 = 非提权逐包升级后再 sync
+            $blocked = Get-WdcAdminContextBlockedPackageIds -Lines $unitOut -ConfigFile $file
+            if ($blocked.Count -gt 0) {
+                $cmds = ($blocked | ForEach-Object { "winget upgrade -e --id $_ --disable-interactivity" }) -join '; '
+                Write-Step $domain 'INFO' "$($blocked.Count) 个 portable 单元被 winget 1.30 提权守卫拦截（0x8A15007D）——重跑无效；在非提权终端逐包升级后再 sync：$cmds（Mise 留到无 agent 会话的终端做：被占用时升级半途失败，mise 会从 PATH 消失）"
             }
         }
     }
@@ -259,7 +269,9 @@ if ($failed.Count -eq 0) {
     exit 0
 } else {
     Write-Step 'bootstrap' 'FAIL' "$($failed.Count) 个阶段未通过"
-    Write-Step '日志' 'INFO' $logFile
+    # 提权子回合不写 transcript（见文件头），它的日志是父回合 Tee 出的 elevated-*.log——拿子回合时间戳
+    # 拼出的 $logFile 并不存在（2026-12-20 实录：失败汇总指向一个没落盘的文件名，dev-env/工单46）
+    Write-Step '日志' 'INFO' $(if ($ElevatedPass) { Get-WdcLatestElevatedLog -LogDir $logDir } else { $logFile })
     if ($script:RunLock) { Exit-WdcRunLock $script:RunLock }
     try { Stop-Transcript | Out-Null } catch { }
     exit 1
