@@ -25,7 +25,7 @@
 
 | 特性域 | 文件 | 字节 | 主题 |
 | --- | ---: | ---: | --- |
-| `dev-env` | 48 | 169,791 | 通用开发环境主战场（工单 01–46，46 张归档票），另含自标「历史快照」的 spec |
+| `dev-env` | 48 | 169,931 | 通用开发环境主战场（工单 01–46，46 张归档票），另含自标「历史快照」的 spec |
 | `legacy-debt` | 12 | 40,568 | 历史包袱清偿批（v1.1.0）：退役漏清引用、根因已消失的守卫、跨仓同源文档 |
 | `v1-program` | 9 | 25,279 | WDC 1.0.0 产品化改造纲领（试验场 = LETH） |
 | `onboarding-simplification` | 8 | 22,639 | 新人认知成本简化批：现行事实入口、ADR 状态头、工单号全限定、机器断言 |
@@ -36,7 +36,7 @@
 | `pwsh-startup` | 3 | 10,870 | pwsh 启动慢的诊断定案与优化批 |
 | `exit-mechanism` | 4 | 10,081 | 退出机制 + 版本残留清扫（ADR-0009 退出面） |
 | `open-source` | 5 | 9,594 | 开源化与 README 门面 |
-| `wsl-tuning` | 5 | 14,317 | WSL 平台配置调优（`.wslconfig` 声明、`.bak` 语义、inventory 补录）+ mirrored 网络待机断链的 apt 假象（工单05） |
+| `wsl-tuning` | 5 | 14,421 | WSL 平台配置调优（`.wslconfig` 声明、`.bak` 语义、inventory 补录）+ mirrored 网络待机断链的 apt 假象（工单05） |
 | `win-utf8` | 1 | 6,267 | Windows UTF-8 声明化（ADR-0011，v1.2.0） |
 | `verify-drift-elevation` | 1 | 4,689 | verify 漂移段未提权会话整域假警报 |
 | `cascadia-font-source` | 1 | 4,163 | CascadiaCode 被 winget 目录除名后的字体来源处置 |
@@ -47,7 +47,7 @@
 | `bootstrap-run-lock` | 2 | 2,890 | bootstrap 运行锁 |
 | `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 49,076 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
 
-合计 **133 份 md / 443,704 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
+合计 **133 份 md / 443,948 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
 
 ## 怎么找
 

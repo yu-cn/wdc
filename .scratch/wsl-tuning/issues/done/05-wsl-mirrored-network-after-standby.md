@@ -32,3 +32,4 @@ Type: bug
 
 - 2026-12-20（ASUS 会话，开单）：取证链：elevated 日志六行 `E:` → 发行版内非静默复跑 `apt-get update` → `ip neigh` / `ping` / `curl` 分层定位到二层 → 宿主 `ping` 与 `curl` 对照 → 电源事件日志对齐待机时间线。未做任何变更（`wsl --shutdown` 须主人择时）。同次 sync 的 Stage 3 失败另见 dev-env/工单46。
 - 2026-12-20（ASUS 会话，落地与实证）：主人「按你建议来」。取舍：原票 ② 的独立前置探针并入 ①——探针要么依赖 curl（root 阶段尚未装）要么依赖 ping（网络可能禁 ICMP），镜像不同源时指向的站也未必是 apt 要去的站，误判会假红一条本来通的路；改成「失败后非静默复跑，再按 apt 自己的错误行分类」，不新增失败模式。复跑钉 `LC_ALL=C`：分类只认 errno 文案。首版真机回放暴露采集顺序问题——静默首跑的六行 `E:` 走 stderr，被 `Invoke-WslBounded` 的「先 stdout 后 stderr」排到提示之后、FAIL 之前，于是首跑 stderr 改为丢弃（复跑完整重现）。单测用 PATH 桩替身 `apt-get`，不触网。
+- 2026-12-20（ASUS 会话，收口锚点）：`bffa483` push 后 CI validate run 50640760760 全绿。
