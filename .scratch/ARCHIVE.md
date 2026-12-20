@@ -4,9 +4,16 @@
 > **史档阅读提示**：正文按「工单即档案，不删除」保留事故当时的配方、勾选框与判据；现行结论在 ADR 的「修订标注」、坑档的「根治标注」、票面 `## Comments` 与 CHANGELOG 版本节里。别把归档票正文或 ADR 正文的旧立场当现行指引。
 > **不搬迁的理由**（`onboarding-simplification/工单06` 裁定 #1）：`dev-standard.md` §2 与 `issue-tracker.md` 规定本目录按特性域分目录、`issues/done/` 为归档位；把 107 张归档票移到 `archive/` 分支或 `docs/archive/` 会与 LDC 主作者位规范冲突，并让 88 次工单归档 `git mv` 的历史引用失去落点。故不搬文件，改以本索引降低噪声：默认工作树不变，找票从本页起。
 
-## 常查入口（frontier 已清空）
+## 常查入口
 
-> 当前无待办票：全部工单已收口置终态并移入 `issues/done/`。下表是按需查的入口与结论，不是待办清单。
+> **当前待办票（frontier，2 张）**——均为 2026-12-20 ASUS `wdc sync` 失败汇总（Stage 3 / Stage 6 未通过）的开单，待主人裁定：
+>
+> | 文件 | 主题 | Status |
+> | --- | --- | --- |
+> | `dev-env/issues/46-winget-130-admin-context-portable.md` | winget 1.30 提权守卫 vs 全程提权——cli-tools 的 portable 单元一有新版即必红（五选项，建议 A 过渡期通道化） | `needs-triage` |
+> | `wsl-tuning/issues/05-wsl-mirrored-network-after-standby.md` | WSL mirrored 网络在宿主待机后断链——Stage 6 的 apt 假象「Release 文件丢失」 | `needs-triage` |
+>
+> 其余工单已全部收口置终态并移入 `issues/done/`。下表是按需查的入口与结论，不是待办清单。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -23,7 +30,7 @@
 
 | 特性域 | 文件 | 字节 | 主题 |
 | --- | ---: | ---: | --- |
-| `dev-env` | 47 | 158,405 | 通用开发环境主战场（工单 01–45），含 44 张归档票与自标「历史快照」的 spec |
+| `dev-env` | 48 | 166,273 | 通用开发环境主战场（工单 01–46：45 张归档票 + 待办 46），另含自标「历史快照」的 spec |
 | `legacy-debt` | 12 | 40,568 | 历史包袱清偿批（v1.1.0）：退役漏清引用、根因已消失的守卫、跨仓同源文档 |
 | `v1-program` | 9 | 25,279 | WDC 1.0.0 产品化改造纲领（试验场 = LETH） |
 | `onboarding-simplification` | 8 | 22,639 | 新人认知成本简化批：现行事实入口、ADR 状态头、工单号全限定、机器断言 |
@@ -34,7 +41,7 @@
 | `pwsh-startup` | 3 | 10,870 | pwsh 启动慢的诊断定案与优化批 |
 | `exit-mechanism` | 4 | 10,081 | 退出机制 + 版本残留清扫（ADR-0009 退出面） |
 | `open-source` | 5 | 9,594 | 开源化与 README 门面 |
-| `wsl-tuning` | 4 | 8,981 | WSL 平台配置调优（`.wslconfig` 声明、`.bak` 语义、inventory 补录） |
+| `wsl-tuning` | 5 | 12,920 | WSL 平台配置调优（`.wslconfig` 声明、`.bak` 语义、inventory 补录）+ 待办 05（mirrored 网络待机断链） |
 | `win-utf8` | 1 | 6,267 | Windows UTF-8 声明化（ADR-0011，v1.2.0） |
 | `verify-drift-elevation` | 1 | 4,689 | verify 漂移段未提权会话整域假警报 |
 | `cascadia-font-source` | 1 | 4,163 | CascadiaCode 被 winget 目录除名后的字体来源处置 |
@@ -43,9 +50,9 @@
 | `oneshot-positioning` | 2 | 3,602 | 定位改一次性配置 + 显式更新/回归（ADR-0009） |
 | `json-semantic-sync` | 2 | 3,187 | JSON 落点语义比对 |
 | `bootstrap-run-lock` | 2 | 2,890 | bootstrap 运行锁 |
-| `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 48,598 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
+| `inventory-*.md` 与 `ARCHIVE.md`（5 份，根目录） | 5 | 49,248 | LETH / ASUS 两机的机器盘点快照（2026-10-19 起） |
 
-合计 **131 份 md / 426,504 字节**（2026-12-19 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
+合计 **133 份 md / 438,961 字节**（2026-12-20 快照）；`issues/done/` 归档票约占 3/4 字节，4 份 inventory 快照约占 1/10。
 
 ## 怎么找
 
